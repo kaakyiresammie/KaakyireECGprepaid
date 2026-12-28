@@ -309,24 +309,27 @@ window.EG_DATA = {
     "Amount paid (GHS)": 200,
     "Credit after (GHS)": 204,
     "Units (kWh)": 106.19109221955249,
-    "Receipt ref": "ID-0a430310",
-    "Status": "Confirmed"
+    "Receipt ref": "0a430310",
+    "Status": "Confirmed",
+    "Write card amount (GHS)": 200
    },
    {
     "Purchase date & time": "2026-12-14T19:49:50",
     "Amount paid (GHS)": 200,
     "Credit after (GHS)": 213.97,
     "Units (kWh)": 106.19109221955249,
-    "Receipt ref": "ID-9e7a7312",
-    "Status": "Confirmed"
+    "Receipt ref": "9e7a7312",
+    "Status": "Confirmed",
+    "Write card amount (GHS)": 200
    },
    {
     "Purchase date & time": "2026-12-28T18:19:14",
     "Amount paid (GHS)": 200,
     "Credit after (GHS)": 238.02,
     "Units (kWh)": 106.19109221955249,
-    "Receipt ref": "ID-1b710ab7",
-    "Status": "Confirmed"
+    "Receipt ref": "1b710ab7",
+    "Status": "Confirmed",
+    "Write card amount (GHS)": 200
    }
   ],
   "appliances": [

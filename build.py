@@ -33,7 +33,8 @@ COLUMNS = {
     "warnings": ("Dashboard", "B17:E19", [
         "Level", "Credit threshold (GHS)", "Status now", "Est. date reached"]),
     "purchases": ("Purchases", "A1:N200", [
-        "Purchase date & time", "Amount paid (GHS)", "Credit after (GHS)", "Units (kWh)", "Receipt ref", "Status"]),
+        "Purchase date & time", "Amount paid (GHS)", "Credit after (GHS)", "Units (kWh)", "Receipt ref", "Status",
+        "Write card amount (GHS)"]),
     "appliances": ("Appliances", "A1:I60", ["Appliance", "Usage pattern", "Est. kWh per day"]),
 }
 HASHED = {"Receipt ref"}
@@ -61,7 +62,7 @@ def main():
         sys.exit("Set EG_HASH_KEY to the private key first. Never commit it.")
 
     def hashed(value):
-        return "ID-" + hmac.new(key.encode(), str(value).encode(), hashlib.sha256).hexdigest()[:8]
+        return hmac.new(key.encode(), str(value).encode(), hashlib.sha256).hexdigest()[:8]
 
     book = openpyxl.load_workbook(sys.argv[1], data_only=True)
     private = {key}
@@ -93,34 +94,14 @@ def main():
 
     now = datetime.datetime.now(datetime.timezone.utc)  # Ghana is on UTC
     data = "window.EG_DATA = " + json.dumps({"datasets": datasets}, ensure_ascii=False, indent=1) + ";\n"
-    version = hashlib.sha256(data.encode()).hexdigest()[:8]
+    parts = [data.encode()] + [p.read_bytes() for p in sorted((ROOT / "assets").glob("*.*s"))]
+    version = hashlib.sha256(b"".join(parts)).hexdigest()[:8]  # makes browsers fetch changed files
 
-    page = (ROOT / "claude-dashboard" / "index.html").read_text(encoding="utf-8")
-    old = "<p>ECG prepaid meter · live from your tracker</p>"
-    if page.count(old) != 1:
-        sys.exit("The heading line in claude-dashboard/index.html changed; update build.py to match.")
-    page = page.replace(old, f"<p>ECG prepaid meter {hashed(profile['Meter ID / number'])} · updated {now:%-d %b %Y, %-I:%M %p}</p>")
-    page = re.sub(r'<meta name="dash-[^>]*>\n', "", page)
-    split = page.index('<div class="eg">')
-    html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Electricity at a glance</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-<link rel="stylesheet" href="assets/site.css">
-{page[:split].strip()}
-<script src="assets/d3.min.js"></script>
-<script src="data.js?v={version}"></script>
-<script src="assets/dash.js"></script>
-</head>
-<body>
-{page[split:].strip()}
-</body>
-</html>
-"""
+    html = (ROOT / "page.html").read_text(encoding="utf-8")
+    fill = {"meter": hashed(profile["Meter ID / number"]), "updated": f"{now:%-d %b %Y, %-I:%M %p}", "version": version}
+    for name, value in fill.items():
+        html = html.replace("{{" + name + "}}", value)
+
     for text in (data, html):
         leaks = [p for p in private if p.lower() in text.lower()]
         leaks += re.findall(r"IMG_\w+|claude\.ai/\S+", text)

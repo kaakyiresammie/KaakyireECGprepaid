@@ -15,9 +15,10 @@ Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed,
 ## Files
 
 - `index.html` and `data.js`: the website and its figures. `build.py` writes both, so do not edit them by hand.
-- `assets/`: styles, the chart library (D3) and the small script that runs the page
+- `page.html`: the page layout that `build.py` fills in
+- `assets/`: styles, calculations, drawing code and the chart library (D3)
 - `build.py`: rebuilds the website from the tracker spreadsheet
-- `claude-dashboard/`: the source of the original dashboard on Claude. `build.py` takes the page layout and calculations from here.
+- `claude-dashboard/`: the source of the original dashboard on Claude. The website does not use it, but `assets/calcs.js` holds the same calculations.
 
 ## Updating after new readings
 
