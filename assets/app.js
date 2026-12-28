@@ -22,7 +22,7 @@
   }));
   function sourceName(v) { return /^upload/i.test(v) ? 'Upload' : /filename/i.test(v) ? 'File name' : 'Photo'; }
   const kpi = { ...rows('kpis')[0], ...rows('kpis2')[0] }, live = rows('live')[0], latest = rows('latest')[0], last = readings[readings.length - 1];
-  const levels = rows('warnings').map((w) => ({ name: w.Level.split(':')[0], value: num(w['Credit threshold (GHS)']), t: at(w['Est. date reached']), reached: w['Status now'] === 'Reached' }))
+  const levels = rows('warnings').map((w) => ({ name: w.Level, value: num(w['Credit threshold (GHS)']), t: at(w['Est. date reached']), reached: w['Status now'] === 'Reached' }))
     .sort((a, b) => b.value - a.value);
   const amber = levels[0], red = levels[levels.length - 1], zeroAt = at(kpi['Est. next top-up']);
   const topups = rows('purchases').map((p) => ({ t: at(p['Purchase date & time']), paid: num(p['Amount paid (GHS)']), after: num(p['Credit after (GHS)']), units: num(p['Units (kWh)']), ref: p['Receipt ref'], status: p.Status })).reverse();
@@ -42,7 +42,6 @@
     set('live-latest', money(live['Latest GHS per day'] > 0 ? left(live['Latest GHS per day'], now) : null));
     set('live-age', (d ? d + ' d ' : '') + Math.floor(s % 86400 / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min ' + s % 60 + ' s');
     status(balance);
-    gauge(balance);
   }
   function status(balance) {
     const now = rows('topup')[0].Status, box = $('status');
@@ -55,17 +54,7 @@
     else if (now === 'WATCH') [cls, pill, text] = ['warn', 'Watch', 'Credit is close to your ' + low(amber) + ' warning level. Plan a top-up.'];
     if (box.dataset.text === text) return;
     box.dataset.text = text; box.className = 'status ' + cls;
-    set('status-pill', pill); set('status-text', text);
-  }
-  /* How full the meter is, against the credit right after the last top-up, with a mark at each warning level */
-  const full = Math.max(start, topups[0] ? topups[0].after : 0);
-  $('gauge').append(...levels.map((l) => { const mark = colour(el('u'), l === red ? 'var(--bad)' : 'var(--warn)'); mark.style.left = l.value / full * 100 + '%'; return mark; }));
-  function gauge(balance) {
-    if (balance == null) return;
-    const share = Math.max(0, Math.min(1, balance / full)), days = Math.max(0, balance / rate);
-    $('gauge').firstElementChild.style.width = share * 100 + '%';
-    $('gauge').setAttribute('aria-label', 'Meter about ' + Math.round(share * 100) + '% full, compared with after the last top-up');
-    set('days-left', days < 1 ? 'Under 1 day' : 'About ' + Math.round(days) + (Math.round(days) === 1 ? ' day' : ' days'));
+    box.children[0].textContent = pill; box.children[1].textContent = text;
   }
   set('live-rate', dash(rate, f2)); set('live-method', (live.Method || '—').replace(/^./, (c) => c.toLowerCase()));
   const acc = rows('accuracy')[0];
@@ -74,18 +63,18 @@
   set('last-source', last.source === 'Upload' ? 'The photo was taken at or before this.' : '');
   tick(); setInterval(tick, 1000);
 
-  /* Expected dates */
-  const due = (t) => t != null && t < Date.now() ? 'Probably passed · Estimated' : 'Estimated';
-  const dateRow = (c, label, t, reached) => colour(el('li', el('i'), el('div', el('span.small', label), el('b', reached ? 'Reached' : dash(t, when)), el('span.small', reached ? 'At the last reading' : due(t)))), c);
-  const levelRows = () => levels.map((l) => dateRow(l === red ? 'var(--bad)' : 'var(--warn)', (l === red ? 'Red level, GH₵' : 'Amber level, GH₵') + f0(l.value), l.t, l.reached));
-  $('dates').append(...levelRows(), dateRow('var(--muted)', 'Credit runs out', zeroAt));
+  /* Top-up warnings */
+  const levelRow = (l) => colour(el('div.level', el('i'),
+    el('div', l.name + ' · GH₵' + f2(l.value), el('div.small', l.reached ? 'Reached' : l.t != null && l.t < Date.now() ? 'Probably passed already (Estimated)' : 'Expected (Estimated)')),
+    el('b', l.reached ? 'Now' : dash(l.t, when))), l === red ? 'var(--bad)' : 'var(--warn)');
+  document.querySelectorAll('.levels').forEach((box) => box.append(...levels.map(levelRow)));
   const pace = rows('pace')[0];
-  $('levels').append(...levelRows(), dateRow('var(--muted)', 'Credit runs out', zeroAt));
-  if (pace && pace['Zero date']) $('levels').append(dateRow('var(--muted)', 'Runs out at the latest pace, GH₵' + f2(pace['GHS per day']) + ' per day', at(pace['Zero date'])));
+  set('zero-average', dash(zeroAt, when));
+  if (pace) { set('pace-rate', dash(pace['GHS per day'], f2)); set('zero-pace', dash(at(pace['Zero date']), when)); }
 
   /* Key figures */
   const figures = [
-    ['Top-ups in December', 'GH₵' + f0(num(kpi['December spend (GHS)'])), 'Confirmed, from receipts'],
+    ['Days of credit left', f1(num(kpi['Days of credit left'])), 'Estimated, on average use'],
     ['Credit used per day', 'GH₵' + f2(num(kpi['Credit used per day (GHS)'])), 'Derived, since 5 Dec'],
     ['kWh used per day', f2(num(kpi['Avg daily use (kWh)'])), 'Derived, since 5 Dec'],
     ['Cost per kWh', 'GH₵' + f2(num(kpi['Avg cost per kWh (GHS)'])), 'Derived, average'],
@@ -103,9 +92,6 @@
     $('extremes').append(one('Highest', hi), bar('Average', avg, f1(avg) + ' kWh', 'GH₵' + f2(num(kpi['Credit used per day (GHS)'])) + ' per day · since 5 Dec · Derived', avg / hi['kWh per day']), one('Lowest', lo));
   }
   const appliances = rows('appliances').map((a) => ({ name: a.Appliance, use: a['Usage pattern'], k: num(a['Est. kWh per day']) })).sort((a, b) => (b.k ?? -1) - (a.k ?? -1));
-  const known = appliances.filter((a) => a.k != null);
-  $('appliance-bars').append(...known.map((a) => bar(a.name, a.k, f2(a.k) + ' kWh', a.use, a.k / known[0].k)));
-  $('appliance-pending').append(...appliances.filter((a) => a.k == null).map((a) => el('li', a.name, el('div.small', a.use || ''))));
 
   /* Top-ups */
   set('topup-sum', 'GH₵' + f2(num(kpi['December spend (GHS)'])) + ' in December. Confirmed from receipts.');
@@ -125,6 +111,7 @@
     rows('methods').map((m) => [m['In use'] ? el('span', m.Method + ' ', colour(el('span.chip', 'In use'), 'var(--ok)')) : m.Method, dash(m['Average miss, all (GHS)'], f2), dash(m['Average miss, latest 8 (GHS)'], f2), f2(m['GHS per day now'])]));
   table('purchases-table', ['When', 'Paid GH₵', 'Credit after', 'Units kWh', 'Status', 'Receipt hash'],
     topups.map((p) => [when(p.t), f2(p.paid), f2(p.after), dash(p.units, f1), chip(p.status), p.ref]));
+  table('appliances-table', ['Appliance', 'kWh/day', 'Use'], appliances.map((a) => [a.name, a.k == null ? 'Not yet' : f2(a.k), a.use || '']));
 
   /* Charts */
   function frame(id, x0, x1, top, label) {

@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#0f4c81">
 <title>Electricity at a glance</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%230f4c81'/><path d='M13 3 6 13.5h5L10 21l8-11h-5.5z' fill='%23ffd24a'/></svg>">
-<script src="assets/theme.js?v=1d6442a3"></script>
-<link rel="stylesheet" href="assets/site.css?v=1d6442a3">
+<script src="assets/theme.js?v=7caff282"></script>
+<link rel="stylesheet" href="assets/site.css?v=7caff282">
 </head>
 <body>
 <svg hidden aria-hidden="true">
@@ -25,7 +25,7 @@
   <div class="wrap">
     <div>
       <h1>Electricity at a glance</h1>
-      <p>ECG prepaid meter · updated 28 Dec 2026, 7:08 PM</p>
+      <p>ECG prepaid meter · updated 28 Dec 2026, 7:14 PM</p>
     </div>
     <nav aria-label="Sections">
       <a href="#home"><svg><use href="#i-bolt"/></svg>Home</a>
@@ -40,12 +40,7 @@
 
 <main class="wrap">
 <section data-view="home" aria-label="Home">
-  <div class="status" id="status">
-    <div class="headline"><strong id="days-left">—</strong> <span>of credit left, estimated</span></div>
-    <p><b id="status-pill"></b><span id="status-text"></span></p>
-    <div class="gauge" id="gauge" role="img"><i></i></div>
-    <div class="ends" aria-hidden="true"><span>Empty</span><span>After last top-up</span></div>
-  </div>
+  <p class="status" id="status"><b></b><span></span></p>
 
   <div class="card live">
     <div>
@@ -68,13 +63,16 @@
     </div>
   </div>
 
-  <div class="card runway">
-    <div>
-      <h2>How long your credit should last</h2>
-      <p class="note">Solid line: meter readings. Dashed line: estimate on average use.</p>
-      <div class="chart tall" id="runway-chart"></div>
-    </div>
-    <ol class="dates" id="dates"></ol>
+  <div class="card">
+    <h2>Top-up warnings</h2>
+    <div class="levels"></div>
+    <p class="small run-out">On average use, credit runs out about <span id="zero-average">—</span>. At the pace of the latest period (GH₵<span id="pace-rate">—</span> per day), it runs out about <span id="zero-pace">—</span>. All Estimated.</p>
+  </div>
+
+  <div class="card">
+    <h2>How long your credit should last</h2>
+    <p class="note">Solid line: meter readings. Dashed line: estimate on average use.</p>
+    <div class="chart tall" id="runway-chart"></div>
   </div>
 
   <h2 class="group">Key figures</h2>
@@ -133,7 +131,8 @@
 <section data-view="topups" aria-label="Top-ups" hidden>
   <div class="card">
     <h2>Warning levels</h2>
-    <ol class="dates" id="levels"></ol>
+    <p class="note">Change the GH₵ levels in the tracker's Dashboard tab.</p>
+    <div class="levels"></div>
   </div>
   <div class="card">
     <h2>Top-ups bought</h2>
@@ -144,14 +143,9 @@
 
 <section data-view="appliances" aria-label="Appliances" hidden>
   <div class="card">
-    <h2>Estimated use per day</h2>
-    <p class="note">kWh per day, where power and hours are known. Upper-end figures from labels, not measurements.</p>
-    <div class="bars" id="appliance-bars"></div>
-  </div>
-  <div class="card">
-    <h2>Not estimated yet</h2>
-    <p class="note">These need a power rating or hours of use.</p>
-    <ul class="pending" id="appliance-pending"></ul>
+    <h2>Appliances</h2>
+    <p class="note">Estimated kWh per day where power and hours are known.</p>
+    <div class="scroll" tabindex="0"><table class="striped" id="appliances-table"></table></div>
   </div>
 </section>
 
@@ -162,9 +156,9 @@
 </main>
 
 <script src="assets/d3.min.js"></script>
-<script src="data.js?v=1d6442a3"></script>
-<script src="assets/dash.js?v=1d6442a3"></script>
-<script src="assets/calcs.js?v=1d6442a3"></script>
-<script src="assets/app.js?v=1d6442a3"></script>
+<script src="data.js?v=7caff282"></script>
+<script src="assets/dash.js?v=7caff282"></script>
+<script src="assets/calcs.js?v=7caff282"></script>
+<script src="assets/app.js?v=7caff282"></script>
 </body>
 </html>
