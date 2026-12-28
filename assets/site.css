@@ -1,16 +1,16 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #f4f6f5; --card: #ffffff; --line: #dfe5e4; --ink: #14212b; --muted: #55646f;
   --blue: #1f6fd6; --teal: #0f8a6e; --grid: #e9eeed; --axis: #a9b5b8; --track: #e9eeed;
   --ok: #1f7a4d; --warn: #b45309; --bad: #c02626;
   --serif: Georgia, "Times New Roman", serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c1319; --card: #131c26; --line: #26333f; --ink: #e9f0f4; --muted: #a2b1bc;
-    --blue: #4b93ec; --teal: #1fa588; --grid: #1e2a35; --axis: #4d5d6a; --track: #223040;
-    --ok: #43b27c; --warn: #f0a04b; --bad: #f27474;
-  }
+/* theme.js puts data-theme on the page: the reader's choice, or else the device setting */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1319; --card: #131c26; --line: #26333f; --ink: #e9f0f4; --muted: #a2b1bc;
+  --blue: #4b93ec; --teal: #1fa588; --grid: #1e2a35; --axis: #4d5d6a; --track: #223040;
+  --ok: #43b27c; --warn: #f0a04b; --bad: #f27474;
 }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -25,21 +25,31 @@ h1 { margin: 0; font: 400 clamp(26px, 5vw, 34px)/1.15 var(--serif); }
 .top p { margin: 4px 0 0; font-size: 14px; }
 nav a { display: flex; align-items: center; gap: 6px; text-decoration: none; }
 nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 819px) {
+@media (max-width: 959px) {
   nav { position: fixed; inset: auto 0 0; z-index: 9; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card);
     border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
   nav a { flex-direction: column; gap: 2px; padding: 6px 0; border-radius: 10px; color: var(--muted); font-size: 12px; }
   nav a[aria-current] { color: var(--blue); font-weight: 600; background: color-mix(in srgb, var(--blue) 12%, transparent); }
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
-@media (min-width: 820px) {
+@media (min-width: 960px) {
   nav { display: flex; gap: 4px; }
-  nav a { color: #fff; padding: 9px 13px; border-radius: 999px; font-size: 15px; }
+  nav a { white-space: nowrap; color: #fff; padding: 9px 13px; border-radius: 999px; font-size: 15px; }
   nav a:hover { background: rgb(255 255 255 / .14); }
   nav a[aria-current] { background: #fff; color: #0f4c81; font-weight: 600; }
   nav svg { width: 18px; height: 18px; }
 }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+
+/* Light and dark switch */
+.theme { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; height: 44px; padding: 0 12px; flex: none; cursor: pointer;
+  color: #fff; background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .35); border-radius: 999px; font: inherit; font-size: 15px; }
+.theme:hover { background: rgb(255 255 255 / .24); }
+.theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .to-dark, :root:not([data-theme="dark"]) .to-light { display: none; }
+.top .wrap > div { margin-right: auto; }
+.top :focus-visible { outline-color: #fff; }
+@media (max-width: 599px) { .theme { padding: 0; } .theme span { display: none !important; } }
 
 /* Cards */
 main { margin-top: -46px !important; }
