@@ -1,8 +1,8 @@
 # Electricity at a glance
 
-A household electricity dashboard for an ECG (Electricity Company of Ghana) residential prepaid meter, by Kaakyire.
+A household electricity dashboard for an ECG (Electricity Company of Ghana) residential prepaid meter, by Kaakyire. It is a plain website: it opens in any browser, with no sign-in.
 
-It reads a tracker spreadsheet of meter photos and top-up receipts, and shows:
+It shows:
 
 - an estimated balance right now, with a margin of error tested against past readings
 - credit at the last reading, and how long it should last
@@ -14,22 +14,20 @@ Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed,
 
 ## Files
 
-- `index.html`: the page, its styles and its calculations
-- `datasets/*.json`: which cells of the tracker spreadsheet each part of the page reads
+- `index.html` and `data.js`: the website and its figures. `build.py` writes both, so do not edit them by hand.
+- `assets/`: styles, the chart library (D3) and the small script that runs the page
+- `build.py`: rebuilds the website from the tracker spreadsheet
+- `claude-dashboard/`: the source of the original dashboard on Claude. `build.py` takes the page layout and calculations from here.
 
-## Running it
+## Updating after new readings
 
-This is the source of a dashboard built on Claude, not a standalone website. The page needs Claude's dashboard runtime (`dash` and `d3`), so opening `index.html` in a browser on its own shows no figures.
+1. Download the tracker spreadsheet as an .xlsx file. Keep it out of this repository.
+2. Install the one requirement: `pip install openpyxl`
+3. Run `EG_HASH_KEY=<private key> python3 build.py path/to/tracker.xlsx`. Use the same key each time, so the hashed IDs stay the same.
+4. Commit and push `index.html` and `data.js`. GitHub Pages updates in a minute or two.
 
-To reuse it, ask Claude to build a dashboard from these files. Replace `YOUR_SHEET_ID` and `YOUR_SHEET_NODE_ID` in `datasets/` with the IDs of your own Claude Sheet. The sheet needs these tabs, with the column names the page uses:
-
-| Tab | Cells read |
-| --- | --- |
-| Readings | A1:S400 |
-| Dashboard | B5:H6, B9:H10 and B17:E19 |
-| Purchases | A1:N200 |
-| Appliances | A1:I60 |
+The estimated balance counts down by itself between updates. Everything else changes only when the website is rebuilt.
 
 ## Privacy
 
-No readings, receipts, meter number or spreadsheet links are stored here. Later changes to the live dashboard are not copied here automatically.
+This repository and the website are public. Dates, times, credit, kWh and GH₵ figures are published. The meter number and receipt numbers appear only as hashes made with a private key. The customer account, GEO code, photo names and spreadsheet link are left out. `build.py` stops if any of these would be published.

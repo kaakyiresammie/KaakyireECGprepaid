@@ -1,5 +1,12 @@
-<meta name="dash-one-writer">
-<meta name="dash-form" content="freeform">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Electricity at a glance</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="assets/site.css">
 <style>
 #dash-root { --dash-gutter: 0; }
 .eg { display: flex; flex-direction: column; gap: var(--cds-gap-md); font-variant-numeric: tabular-nums; max-width: 980px; margin: 0 auto; padding: var(--cds-pad-sm) var(--cds-pad-sm) 0; }
@@ -62,11 +69,15 @@
 .eg-nav button[aria-selected="true"] { color: #fff; background: linear-gradient(120deg, #0f4c81, #1a7f8e); }
 @media print { .eg-nav { display: none; } .eg-view { break-before: page; } }
 </style>
-
+<script src="assets/d3.min.js"></script>
+<script src="data.js?v=58da3c15"></script>
+<script src="assets/dash.js"></script>
+</head>
+<body>
 <div class="eg">
   <header class="eg-hero" id="top">
     <h1>Electricity at a glance</h1>
-    <p>ECG prepaid meter · live from your tracker</p>
+    <p>ECG prepaid meter ID-86835c60 · updated 28 Dec 2026, 6:48 PM</p>
   </header>
 
   <section class="eg-view" id="home" aria-label="Home">
@@ -711,3 +722,5 @@ dash.draw('appliances-table', (tb) => {
   });
 });
 </script>
+</body>
+</html>
