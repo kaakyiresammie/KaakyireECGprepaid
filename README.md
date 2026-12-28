@@ -9,6 +9,7 @@ It shows:
 - top-up warnings at an amber and a red level
 - average use, and the highest and lowest periods of use
 - meter readings, top-ups and estimated appliance use
+- reports for a month, a year or all readings, to download as a PDF or CSV file: money spent on prepaid, average use, highest and lowest period and week
 
 Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed, Derived or Estimated.
 
@@ -18,6 +19,8 @@ Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed,
 - `page.html`: the page layout that `build.py` fills in
 - `assets/`: styles, calculations, drawing code and the chart library (D3)
 - `build.py`: rebuilds the website from the tracker spreadsheet
+- `reports/`: the month, year and overall reports as PDF files, written by `tools/reports.cjs`
+- `manifest.webmanifest`: lets a phone add the website to its home screen
 - `claude-dashboard/`: the source of the original dashboard on Claude. The website does not use it, but `assets/calcs.js` holds the same calculations.
 
 ## Updating after new readings
@@ -25,7 +28,8 @@ Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed,
 1. Download the tracker spreadsheet as an .xlsx file. Keep it out of this repository.
 2. Install the one requirement: `pip install openpyxl`
 3. Run `EG_HASH_KEY=<private key> python3 build.py path/to/tracker.xlsx`. Use the same key each time, so the hashed IDs stay the same.
-4. Commit and push `index.html` and `data.js`. GitHub Pages updates in a minute or two.
+4. Run `node tools/reports.cjs` to write the PDF reports. It needs [Playwright](https://playwright.dev) with Chromium.
+5. Commit and push `index.html`, `data.js` and `reports/`. GitHub Pages updates in a minute or two.
 
 The estimated balance counts down by itself between updates. Everything else changes only when the website is rebuilt.
 
