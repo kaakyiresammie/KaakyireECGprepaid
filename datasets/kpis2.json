@@ -1,0 +1,25 @@
+{
+  "description": "Cost per kWh, last purchase and projected run-out date from the tracker's Dashboard tab.",
+  "source": {
+    "args": {
+      "container": {
+        "id": "YOUR_SHEET_ID",
+        "kind": "project"
+      },
+      "engine": "workbook",
+      "payload": {
+        "kind": "readCells",
+        "range": "B9:H10",
+        "sheet": "Dashboard"
+      },
+      "ref": {
+        "id": "YOUR_SHEET_NODE_ID",
+        "object": "node"
+      }
+    },
+    "connector": "Claude Docs",
+    "kind": "call",
+    "tool": "read"
+  },
+  "title": "Tracker second figures"
+}

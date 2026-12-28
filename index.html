@@ -1,0 +1,713 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+#dash-root { --dash-gutter: 0; }
+.eg { display: flex; flex-direction: column; gap: var(--cds-gap-md); font-variant-numeric: tabular-nums; max-width: 980px; margin: 0 auto; padding: var(--cds-pad-sm) var(--cds-pad-sm) 0; }
+.eg-hero { border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); color: #fff;
+  background: linear-gradient(120deg, #0f4c81 0%, #1a7f8e 55%, #2e9e6a 100%); }
+.eg-hero h1 { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); }
+.eg-hero p { margin: 2px 0 0; opacity: .92; font-size: var(--cds-font-size-caption); }
+.eg-view { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.eg-view[hidden] { display: none; }
+.eg-banner { border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-weight: var(--cds-font-weight-medium);
+  display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; border: 1px solid var(--color-border-line); background: var(--color-panel); }
+.eg-banner.is-ok { background: color-mix(in srgb, var(--color-ok) 16%, transparent); border-color: var(--color-ok); }
+.eg-banner.is-amber { background: color-mix(in srgb, var(--color-warn) 22%, transparent); border-color: var(--color-warn); }
+.eg-banner.is-red { background: color-mix(in srgb, var(--color-bad) 18%, transparent); border-color: var(--color-bad); }
+.eg-pill { border-radius: 999px; padding: 1px 10px; color: #fff; background: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.is-ok .eg-pill { background: var(--color-ok); } .is-amber .eg-pill { background: var(--color-warn); } .is-red .eg-pill { background: var(--color-bad); }
+.eg-tiles { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .eg-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.eg-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius);
+  padding: var(--cds-pad-sm) var(--cds-pad-md); border-left: 4px solid var(--eg-accent, #1a7f8e); min-width: 0; }
+.eg-tile .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eg-tile .val { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); white-space: nowrap; }
+.eg-tile .tag { font-size: 11px; color: var(--color-fg-muted); }
+.eg-ext { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: var(--cds-gap-sm); }
+.eg-ext > div { border-left: 4px solid var(--eg-accent); padding: 2px 0 2px var(--cds-pad-sm); min-width: 0; }
+.eg-ext .big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); }
+.eg-live { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.eg-live > div { min-width: 0; }
+.eg-live .huge { font-family: var(--font-anthropic-serif); font-size: 40px; line-height: 1.15; white-space: nowrap; }
+.eg-top { display: grid; grid-template-columns: 1fr auto; gap: var(--cds-gap-sm); padding: 6px 0; border-bottom: 1px solid var(--color-border-line); }
+.eg-top:last-child { border-bottom: 0; }
+.eg-top b { font-weight: var(--cds-font-weight-medium); }
+.eg-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); min-width: 0; }
+.eg-card h2 { margin: 0 0 2px; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.eg-card .note { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.eg-two { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.eg-chart { position: relative; min-height: 200px; }
+.eg-chart svg { display: block; width: 100%; }
+.eg-chart .axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.eg-chart .axis path, .eg-chart .axis line { stroke: var(--cds-chart-axis); }
+.eg-chart .grid line { stroke: var(--cds-chart-grid); }
+.eg-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border);
+  box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 4px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.eg-level { display: grid; grid-template-columns: 12px 1fr auto; gap: var(--cds-gap-sm); align-items: center; padding: 6px 0; border-bottom: 1px solid var(--color-border-line); }
+.eg-level:last-child { border-bottom: 0; }
+.eg-dot { width: 10px; height: 10px; border-radius: 50%; }
+.eg-small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.eg-tablewrap { overflow-x: auto; }
+.eg-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+.eg-table th { text-align: right; font-weight: var(--cds-font-weight-medium); color: #fff; padding: 5px 8px; white-space: nowrap; background: var(--eg-head, #1a7f8e); }
+.eg-table th:first-child, .eg-table td:first-child { text-align: left; }
+.eg-table td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.eg-table td.wrap { white-space: normal; min-width: 110px; }
+.eg-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--eg-head, #1a7f8e) 7%, transparent); }
+.eg-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.eg-nav { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  background: var(--color-bg); border-top: 1px solid var(--color-border-line); padding: 4px 0 6px; margin-top: var(--cds-gap-sm); }
+.eg-nav button { border: 0; background: none; color: var(--color-fg-muted); font: inherit; font-size: 11px; padding: 4px 2px; border-radius: var(--cds-radius); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.eg-nav button .ic { font-size: 18px; line-height: 1; }
+.eg-nav button[aria-selected="true"] { color: #fff; background: linear-gradient(120deg, #0f4c81, #1a7f8e); }
+@media print { .eg-nav { display: none; } .eg-view { break-before: page; } }
+</style>
+
+<div class="eg">
+  <header class="eg-hero" id="top">
+    <h1>Electricity at a glance</h1>
+    <p>ECG prepaid meter · live from your tracker</p>
+  </header>
+
+  <section class="eg-view" id="home" aria-label="Home">
+    <div class="eg-banner" id="status-banner">
+      <span class="eg-pill" data-draw="status-pill" data-source="topup" data-field="Status" data-row="0">—</span>
+      <span data-draw="status-text" data-source="topup">—</span>
+    </div>
+    <div class="eg-card" id="balance-card">
+      <div class="eg-live">
+        <div>
+          <h2>Balance right now (Estimated)</h2>
+          <div class="huge">GH₵<span data-draw="live-avg" data-source="live">—</span></div>
+          <div><b>± GH₵<span data-draw="live-margin" data-source="live">—</span></b>, so likely between GH₵<span data-draw="live-low" data-source="live">—</span> and GH₵<span data-draw="live-high" data-source="live">—</span></div>
+          <div class="eg-small">Counting down at GH₵<span data-draw="live-rate" data-source="live" data-field="Estimate GHS per day" data-row="0">—</span> per day. Method: <span data-draw="live-method" data-source="live" data-field="Method" data-row="0">—</span>.</div>
+          <div>If use stays as in the latest period: <b>GH₵<span data-draw="live-latest" data-source="live">—</span></b></div>
+          <div class="eg-small"><span data-draw="live-age" data-source="live">—</span> since the last reading</div>
+          <div class="eg-small" id="accuracy-note">Accuracy so far: <span data-draw="acc-in" data-source="accuracy" data-field="Inside range" data-row="0">—</span> of <span data-draw="acc-n" data-source="accuracy" data-field="Checks" data-row="0">—</span> past estimates fell inside this range. The average miss was GH₵<span data-draw="acc-avg" data-source="accuracy" data-field="Average miss (GHS)" data-row="0">—</span>. The range widens until your next reading.</div>
+        </div>
+        <div>
+          <h2>Credit at last reading</h2>
+          <div class="huge">GH₵<span data-draw="live-credit" data-source="live" data-field="Credit" data-row="0">—</span></div>
+          <div data-draw="live-when" data-source="live">—</div>
+          <div class="eg-small" data-draw="live-src" data-source="live">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="eg-tiles" id="tiles">
+      <div class="eg-tile" style="--eg-accent:#e08a1e"><div class="lab">Days left (est.)</div><div class="val" data-draw="t-days" data-source="kpis" data-field="Days of credit left" data-row="0">—</div><div class="tag">Estimated, on average use</div></div>
+      <div class="eg-tile" style="--eg-accent:#c2410c"><div class="lab">GH₵ used / day</div><div class="val" data-draw="t-ghsday" data-source="kpis" data-field="Credit used per day (GHS)" data-row="0">—</div><div class="tag">Derived, average since 5 Dec</div></div>
+      <div class="eg-tile" style="--eg-accent:#7c3aed"><div class="lab">kWh used / day</div><div class="val" data-draw="t-kwhday" data-source="kpis" data-field="Avg daily use (kWh)" data-row="0">—</div><div class="tag">Derived, average since 5 Dec</div></div>
+      <div class="eg-tile" style="--eg-accent:#0f4c81"><div class="lab">TOTAL meter (kWh)</div><div class="val" data-draw="t-total" data-source="kpis" data-field="TOTAL register (kWh)" data-row="0">—</div><div class="tag"><span data-draw="s-total" data-source="latest" data-field="Status" data-row="0">—</span></div></div>
+      <div class="eg-tile" style="--eg-accent:#1a7f8e"><div class="lab">Cost per kWh (GH₵)</div><div class="val" data-draw="t-rate" data-source="kpis2" data-field="Avg cost per kWh (GHS)" data-row="0">—</div><div class="tag">Derived, average</div></div>
+      <div class="eg-tile" style="--eg-accent:#2e9e6a"><div class="lab">Top-ups in Dec (GH₵)</div><div class="val" data-draw="t-spend" data-source="kpis" data-field="December spend (GHS)" data-row="0">—</div><div class="tag">Confirmed, from receipts</div></div>
+      <div class="eg-tile" style="--eg-accent:#7c3aed"><div class="lab">kWh this month</div><div class="val" data-draw="t-month" data-source="latest" data-field="Month kWh" data-row="0">—</div><div class="tag"><span data-draw="s-month" data-source="latest" data-field="Status" data-row="0">—</span>, MONTHLY screen</div></div>
+    </div>
+    <div class="eg-card" id="home-levels">
+      <h2>Top-up warnings</h2>
+      <div data-draw="levels-home" data-source="warnings"></div>
+      <p class="eg-small">On average use, credit runs out about <span data-draw="p-avg" data-source="kpis2" data-field="Est. next top-up" data-row="0">—</span>. At the pace of the latest period (GH₵<span data-draw="p-rate" data-source="pace" data-field="GHS per day" data-row="0">—</span> per day), it reaches the red level about <span data-draw="p-red" data-source="pace" data-field="Red date" data-row="0">—</span> and runs out about <span data-draw="p-zero" data-source="pace" data-field="Zero date" data-row="0">—</span>. All Estimated.</p>
+    </div>
+    <div class="eg-card" id="home-extremes">
+      <h2>Highest and lowest use</h2>
+      <p class="note">Ranked by kWh per day between two readings.</p>
+      <div class="eg-ext">
+        <div style="--eg-accent:#c2410c"><div class="eg-small">Highest period</div>
+          <div class="big"><span data-draw="x-kwh-hi" data-source="extremes" data-field="kWh per day" data-row="0">—</span> kWh/day</div>
+          <div>GH₵<span data-draw="x-ghs-hi" data-source="extremes" data-field="GHS per day" data-row="0">—</span> per day</div>
+          <div class="eg-small" data-draw="x-per-hi" data-source="extremes" data-field="Period" data-row="0">—</div>
+          <div class="eg-small" data-draw="x-st-hi" data-source="extremes" data-field="Status" data-row="0">—</div></div>
+        <div style="--eg-accent:#2e9e6a"><div class="eg-small">Lowest period</div>
+          <div class="big"><span data-draw="x-kwh-lo" data-source="extremes" data-field="kWh per day" data-row="1">—</span> kWh/day</div>
+          <div>GH₵<span data-draw="x-ghs-lo" data-source="extremes" data-field="GHS per day" data-row="1">—</span> per day</div>
+          <div class="eg-small" data-draw="x-per-lo" data-source="extremes" data-field="Period" data-row="1">—</div>
+          <div class="eg-small" data-draw="x-st-lo" data-source="extremes" data-field="Status" data-row="1">—</div></div>
+      </div>
+    </div>
+    <div class="eg-card" id="home-topups">
+      <h2>Top-ups</h2>
+      <div data-draw="topups-home" data-source="purchases"></div>
+    </div>
+    <p class="eg-small">Confirmed: receipt or confirmed photo. Derived: calculated from readings. Estimated: a projection, or a reading whose photo time is unknown. Highest and lowest leave out gaps under 6 hours and gaps with unknown times.</p>
+  </section>
+
+  <section class="eg-view" id="charts" aria-label="Charts" hidden>
+    <div class="eg-two">
+      <div class="eg-card" id="credit-chart-card">
+        <h2>Credit after each reading</h2>
+        <p class="note">GH₵ on the meter, with your amber and red lines.</p>
+        <div class="eg-chart" data-draw="credit-chart" data-source="readings warnings"></div>
+      </div>
+      <div class="eg-card" id="daily-chart-card">
+        <h2>Daily use between readings</h2>
+        <p class="note">Bars: kWh per day. Dots: GH₵ per day.</p>
+        <div class="eg-chart" data-draw="daily-chart" data-source="daily"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="eg-view" id="readings" aria-label="Readings" hidden>
+    <div class="eg-card" id="readings-card">
+      <h2>Meter readings</h2>
+      <p class="note">Latest first.</p>
+      <div class="eg-tablewrap">
+        <table class="eg-table" style="--eg-head:#1a7f8e" data-source="readings" data-row-key="TOTAL (kWh)">
+          <thead><tr>
+            <th data-field="Reading date &amp; time">When</th>
+            <th>Time from</th>
+            <th data-field="Credit of record (GHS)">Credit GH₵</th>
+            <th data-field="kWh used since previous">kWh used</th>
+            <th data-field="Credit used since previous (GHS)">GH₵ used</th>
+            <th data-field="kWh per day">kWh/day</th>
+            <th data-field="Credit used per 24h (GHS)">GH₵/day</th>
+            <th data-field="TOTAL (kWh)">TOTAL kWh</th>
+            <th data-field="Status">Status</th>
+          </tr></thead>
+          <tbody data-draw="readings-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="eg-card" id="checks-card">
+      <h2>Estimate against actual</h2>
+      <p class="note">For each reading, the credit the estimate would have shown using only earlier readings. A plus means the estimate was too high. Estimated.</p>
+      <div class="eg-tablewrap">
+        <table class="eg-table" style="--eg-head:#0f4c81" data-source="checks" data-row-key="Reading">
+          <thead><tr>
+            <th data-field="Reading">When</th>
+            <th data-field="Days since previous">Days between</th>
+            <th data-field="Estimated credit (GHS)">Estimate GH₵</th>
+            <th data-field="Actual credit (GHS)">Actual GH₵</th>
+            <th data-field="Miss (GHS)">Miss GH₵</th>
+            <th data-field="Miss (% of actual credit)">Miss %</th>
+          </tr></thead>
+          <tbody data-draw="checks-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="eg-card" id="methods-card">
+      <h2>Ways of estimating, compared</h2>
+      <p class="note">Average miss in GH₵, retested with every new reading. The estimate changes method only when another one misses by at least 10% less, both over all checks and over the latest 8.</p>
+      <div class="eg-tablewrap">
+        <table class="eg-table" style="--eg-head:#7c3aed" data-source="methods" data-row-key="Method">
+          <thead><tr>
+            <th data-field="Method">Method</th>
+            <th data-field="In use">In use</th>
+            <th data-field="Average miss, all (GHS)">All checks</th>
+            <th data-field="Average miss, latest 8 (GHS)">Latest 8</th>
+            <th data-field="GHS per day now">GH₵/day now</th>
+          </tr></thead>
+          <tbody data-draw="methods-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eg-view" id="topups" aria-label="Top-ups" hidden>
+    <div class="eg-card" id="levels-card">
+      <h2>Warning levels</h2>
+      <p class="note">Change the GH₵ levels in the tracker's Dashboard tab.</p>
+      <div data-draw="levels" data-source="warnings"></div>
+    </div>
+    <div class="eg-card" id="purchases-card">
+      <h2>Top-ups bought</h2>
+      <p class="note">From your ECG receipts. Units are worked out from measured use.</p>
+      <div class="eg-tablewrap">
+        <table class="eg-table" style="--eg-head:#2e9e6a" data-source="purchases" data-row-key="Receipt ref">
+          <thead><tr>
+            <th data-field="Purchase date &amp; time">When</th>
+            <th data-field="Amount paid (GHS)">Paid GH₵</th>
+            <th data-field="Credit after (GHS)">Credit after GH₵</th>
+            <th data-field="Units (kWh)">Units kWh (derived)</th>
+            <th data-field="Receipt ref">Receipt</th>
+            <th data-field="Status">Status</th>
+          </tr></thead>
+          <tbody data-draw="purchases-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eg-view" id="appliances" aria-label="Appliances" hidden>
+    <div class="eg-card" id="appliances-card">
+      <h2>Appliances</h2>
+      <p class="note">Estimated kWh per day where power and hours are known.</p>
+      <div class="eg-tablewrap">
+        <table class="eg-table" style="--eg-head:#7c3aed" data-source="appliances" data-row-key="Appliance">
+          <thead><tr>
+            <th data-field="Appliance">Appliance</th>
+            <th data-field="Est. kWh per day">kWh/day</th>
+            <th data-field="Usage pattern">Use</th>
+          </tr></thead>
+          <tbody data-draw="appliances-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <nav class="eg-nav" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-view="home" aria-selected="true"><span class="ic">⚡</span>Home</button>
+    <button type="button" role="tab" data-view="charts" aria-selected="false"><span class="ic">📈</span>Charts</button>
+    <button type="button" role="tab" data-view="readings" aria-selected="false"><span class="ic">📋</span>Readings</button>
+    <button type="button" role="tab" data-view="topups" aria-selected="false"><span class="ic">💳</span>Top-ups</button>
+    <button type="button" role="tab" data-view="appliances" aria-selected="false"><span class="ic">🔌</span>Appliances</button>
+  </nav>
+</div>
+
+<script>
+window.egNum = function (v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'object') { if ('number' in v) v = v.number; else if ('value' in v) return window.egNum(v.value); else return null; }
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const n = parseFloat(String(v).replace(/,/g, ''));
+  return isFinite(n) ? n : null;
+};
+window.egDate = function (v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return v;
+  if (typeof v === 'object') { if (v.dateTime) v = v.dateTime; else if (v.date) v = v.date; else if ('value' in v) return window.egDate(v.value); else if ('number' in v) v = v.number; }
+  if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5) + new Date().getTimezoneOffset() * 6e4);
+  if (!/^\d{4}-\d{2}-\d{2}/.test(String(v))) return null;
+  const d = new Date(String(v).replace(' ', 'T').replace(/Z$/, ''));
+  return isNaN(d) ? null : d;
+};
+/* Gaps between readings. Sessions that share one time are joined, because the time between them is unknown. */
+window.egGaps = function (readings) {
+  const num = window.egNum, out = [];
+  const ms = (v) => { if (v && typeof v === 'object') v = v.dateTime ?? v.number ?? v.value; if (v && typeof v === 'object') v = v.dateTime ?? v.number; if (v == null || v === '') return NaN; if (typeof v === 'number') return (v - 25569) * 864e5; return Date.parse(String(v).slice(0, 19).replace(' ', 'T') + 'Z'); };
+  let from = null, used = 0;
+  const rows = readings.map((r) => ({ at: ms(r['Reading date & time']), credit: num(r['Credit of record (GHS)']), used: num(r['Credit used since previous (GHS)']) })).filter((r) => isFinite(r.at) && r.credit != null);
+  rows.forEach((r, i) => {
+    if (from == null) { from = r.at; return; }
+    used += r.used || 0;
+    if (rows[i + 1] && rows[i + 1].at <= r.at) return;
+    out.push({ at: r.at, days: (r.at - from) / 864e5, used, credit: r.credit });
+    from = r.at; used = 0;
+  });
+  return out;
+};
+/* GH₵ per day that each method gives from the gaps so far. */
+window.egRates = function (gaps) {
+  const avg = (g) => { const d = g.reduce((a, q) => a + q.days, 0); return d > 0 ? g.reduce((a, q) => a + q.used, 0) / d : null; };
+  const long = gaps.filter((g) => g.days >= 0.25);
+  if (!long.length) return null;
+  const per = long.map((g) => g.used / g.days).sort((a, b) => a - b), k = per.length >> 1;
+  const all = avg(gaps), last = avg(long.slice(-1));
+  return { 'Average since 5 Dec': all, 'Latest period only': last, 'Last 3 periods': avg(long.slice(-3)), 'Last 7 periods': avg(long.slice(-7)), 'Middle (median) period': per.length % 2 ? per[k] : (per[k - 1] + per[k]) / 2, 'Half average, half latest': (all + last) / 2 };
+};
+</script>
+
+<script>
+const sheetLoader = { description: 'Reads the cells of the Claude Sheet; the first row names the columns.', fn: ({answer, read}) => read.sheet(answer) };
+dash.loader('readings', sheetLoader);
+dash.loader('kpis', sheetLoader);
+dash.loader('warnings', sheetLoader);
+dash.loader('kpis2', sheetLoader);
+dash.loader('purchases', sheetLoader);
+dash.loader('appliances', sheetLoader);
+
+dash.calc('topup', {
+  title: 'Top-up warning status',
+  description: 'Compares current credit with the amber and red levels set in the tracker. WATCH means amber is expected within 2 days of the last reading.',
+  inputs: ['kpis', 'warnings'],
+  fn: (kpis, warnings) => {
+    const n = (v) => { if (v == null) return null; if (typeof v === 'object') v = ('number' in v) ? v.number : v.value; const x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
+    const credit = n(kpis[0] && kpis[0]['Current credit (GHS)']);
+    const levels = warnings.map((w) => n(w['Credit threshold (GHS)'])).filter((x) => x != null).sort((a, b) => b - a);
+    const amber = levels[0], red = levels[levels.length - 1];
+    const day = (v) => { if (v && typeof v === 'object') v = v.dateTime ?? v.date ?? v.number ?? v.value; if (v && typeof v === 'object') v = v.dateTime ?? v.number; if (typeof v === 'number') return v; const ms = Date.parse(String(v).slice(0, 19).replace(' ', 'T') + 'Z'); return isNaN(ms) ? null : ms / 864e5 + 25569; };
+    const aw = warnings.find((w) => n(w['Credit threshold (GHS)']) === amber);
+    const due = aw ? day(aw['Est. date reached']) : null, last = day(kpis[0] && kpis[0]['Last reading']);
+    let status = 'OK';
+    if (due != null && last != null && due - last <= 2) status = 'WATCH';
+    if (credit != null && red != null && credit <= red) status = 'RED';
+    else if (credit != null && amber != null && credit <= amber) status = 'AMBER';
+    return [{ Status: status, Credit: credit, Amber: amber, Red: red }];
+  }
+});
+
+dash.calc('latest', {
+  title: 'Latest reading details',
+  description: 'Status, time source and month-to-date kWh of the newest reading.',
+  inputs: ['readings'],
+  fn: (readings) => {
+    const n = (v) => { if (v == null || v === '') return null; if (typeof v === 'object') v = ('number' in v) ? v.number : v.value; if (v && typeof v === 'object') v = v.number; const x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
+    const s = (v) => (v && typeof v === 'object') ? String(v.value ?? v.shown ?? '') : String(v ?? '');
+    const r = readings.filter((q) => n(q['TOTAL (kWh)']) != null).pop();
+    return r ? [{ Status: s(r['Status']), 'Time source': s(r['Time source']), 'Month kWh': n(r['MONTHLY (kWh)']) }] : [];
+  }
+});
+
+dash.calc('methods', {
+  title: 'Estimating methods compared',
+  description: 'Replays every reading at least 6 hours after the one before it. Each method predicts the credit used from earlier readings only, and the miss is the difference from what the meter showed. The average is used unless another method misses by at least 10% less over all checks and over the latest 8 (needs 10 checks).',
+  inputs: ['readings'],
+  fn: (readings) => {
+    const gaps = window.egGaps(readings), now = window.egRates(gaps);
+    if (!now) return [];
+    const misses = {};
+    gaps.forEach((g, i) => { const rates = g.days >= 0.25 && window.egRates(gaps.slice(0, i)); if (rates) Object.keys(rates).forEach((m) => (misses[m] ??= []).push(Math.abs(g.used - rates[m] * g.days))); });
+    const mean = (a) => a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const rows = Object.keys(now).map((m) => ({ Method: m, 'Average miss, all (GHS)': mean(misses[m]), 'Average miss, latest 8 (GHS)': mean((misses[m] || []).slice(-8)), 'GHS per day now': now[m], Checks: (misses[m] || []).length }));
+    const base = rows[0], A = 'Average miss, all (GHS)', L = 'Average miss, latest 8 (GHS)';
+    const better = base.Checks >= 10 ? rows.slice(1).filter((r) => r[A] <= 0.9 * base[A] && r[L] <= 0.9 * base[L]).sort((a, b) => a[A] - b[A]) : [];
+    const pick = better[0] || base;
+    return rows.map((r) => ({ ...r, 'In use': r === pick ? 'Yes' : '' }));
+  }
+});
+
+dash.calc('checks', {
+  title: 'Estimate against actual credit',
+  description: 'For each reading at least 6 hours after the one before it, the credit the method now in use would have shown, from earlier readings only, against the credit on the meter.',
+  inputs: ['readings', 'methods'],
+  fn: (readings, methods) => {
+    const gaps = window.egGaps(readings), used = methods.find((m) => m['In use'] === 'Yes');
+    if (!used) return [];
+    return gaps.map((g, i) => {
+      const rates = g.days >= 0.25 && window.egRates(gaps.slice(0, i));
+      if (!rates) return null;
+      const miss = g.used - rates[used.Method] * g.days;
+      return { Reading: new Date(g.at).toISOString().slice(0, 19), 'Days since previous': g.days, 'Estimated credit (GHS)': g.credit + miss, 'Actual credit (GHS)': g.credit, 'Miss (GHS)': miss, 'Miss (% of actual credit)': g.credit > 0 ? miss / g.credit * 100 : null };
+    }).filter(Boolean);
+  }
+});
+
+dash.calc('accuracy', {
+  title: 'Margin of error of the live balance',
+  description: 'Each past miss is divided by the square root of the days between readings, since misses grow with time. The one-day margin is the size that covers about 8 in 10 of them. It is multiplied by the square root of the days since the last reading, and is never below GH₵1.89, the step in which the meter has been taking credit.',
+  inputs: ['checks'],
+  fn: (checks) => {
+    const size = checks.map((c) => Math.abs(c['Miss (GHS)']) / Math.sqrt(c['Days since previous'])).sort((a, b) => a - b), n = size.length;
+    if (n < 5) return [];
+    const margin = size[Math.min(n, Math.ceil((n + 1) * 0.8)) - 1];
+    return [{ 'One-day margin (GHS)': margin, 'Smallest margin (GHS)': 1.89, Checks: n, 'Inside range': size.filter((x) => x <= margin).length, 'Average miss (GHS)': checks.reduce((a, c) => a + Math.abs(c['Miss (GHS)']), 0) / n }];
+  }
+});
+
+dash.calc('live', {
+  title: 'Starting point for the live balance',
+  description: 'Last meter credit plus any top-up logged after it, with the two rates used to count down and the margin of error. The page subtracts rate × time since the reading.',
+  inputs: ['readings', 'purchases', 'methods', 'accuracy'],
+  fn: (readings, purchases, methods, accuracy) => {
+    const n = (v) => { if (v == null || v === '') return null; if (typeof v === 'object') v = ('number' in v) ? v.number : v.value; if (v && typeof v === 'object') v = v.number; const x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
+    const s = (v) => (v && typeof v === 'object') ? String(v.value ?? v.shown ?? '') : String(v ?? '');
+    const ms = (v) => { if (v && typeof v === 'object') v = v.dateTime ?? v.number ?? v.value; if (v == null || v === '') return NaN; if (typeof v === 'number') return (v - 25569) * 864e5; return Date.parse(String(v).slice(0, 19).replace(' ', 'T') + 'Z'); };
+    const r = readings.filter((q) => n(q['TOTAL (kWh)']) != null).pop();
+    if (!r) return [];
+    const at = ms(r['Reading date & time']);
+    const added = purchases.filter((p) => ms(p['Purchase date & time']) > at).reduce((a, p) => a + (n(p['Write card amount (GHS)']) || 0), 0);
+    const use = methods.find((m) => m['In use'] === 'Yes'), acc = accuracy[0];
+    return [{ Credit: n(r['Credit of record (GHS)']), 'Read at (ms, Ghana time)': at, 'Top-ups since': added, 'Estimate GHS per day': use ? use['GHS per day now'] : null, Method: use ? use.Method : null, 'One-day margin (GHS)': acc ? acc['One-day margin (GHS)'] : null, 'Smallest margin (GHS)': acc ? acc['Smallest margin (GHS)'] : null, 'Latest GHS per day': n(r['Credit used per 24h (GHS)']), 'Time source': s(r['Time source']) }];
+  }
+});
+
+dash.calc('extremes', {
+  title: 'Highest and lowest use periods',
+  description: 'The gaps between readings with the most and least kWh per day. Leaves out gaps under 6 hours and gaps with unknown times. Estimated if either reading is not Confirmed.',
+  inputs: ['readings'],
+  fn: (readings) => {
+    const n = (v) => { if (v == null || v === '') return null; if (typeof v === 'object') v = ('number' in v) ? v.number : v.value; if (v && typeof v === 'object') v = v.number; const x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
+    const s = (v) => (v && typeof v === 'object') ? String(v.value ?? v.shown ?? '') : String(v ?? '');
+    const rows = readings.map((r, i) => ({ r, before: readings[i - 1] }))
+      .filter(({ r, before }) => before && n(r['Days since previous']) >= 0.25 && n(r['kWh per day']) != null)
+      .map(({ r, before }) => ({
+        'kWh per day': n(r['kWh per day']), 'GHS per day': n(r['Credit used per 24h (GHS)']),
+        Period: s(r['Period covered (time cycle)']),
+        Status: s(r['Status']) === 'Confirmed' && s(before['Status']) === 'Confirmed' ? 'Derived' : 'Estimated'
+      })).sort((a, b) => b['kWh per day'] - a['kWh per day']);
+    return rows.length ? [{ Kind: 'Highest', ...rows[0] }, { Kind: 'Lowest', ...rows[rows.length - 1] }] : [];
+  }
+});
+
+dash.calc('pace', {
+  title: 'Projection at the latest pace',
+  description: 'When credit reaches the red level and zero if use continues at the pace of the latest period between readings.',
+  inputs: ['readings', 'warnings'],
+  fn: (readings, warnings) => {
+    const n = (v) => { if (v == null || v === '') return null; if (typeof v === 'object') v = ('number' in v) ? v.number : v.value; if (v && typeof v === 'object') v = v.number; const x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
+    const s = (v) => (v && typeof v === 'object') ? String(v.value ?? v.shown ?? '') : String(v ?? '');
+    const ms = (v) => { if (v && typeof v === 'object') v = v.dateTime ?? v.number ?? v.value; if (typeof v === 'number') return (v - 25569) * 864e5; return Date.parse(String(v).slice(0, 19).replace(' ', 'T') + 'Z'); };
+    const r = readings.filter((q) => n(q['TOTAL (kWh)']) != null).pop();
+    if (!r) return [];
+    const rate = n(r['Credit used per 24h (GHS)']), credit = n(r['Credit of record (GHS)']), at = ms(r['Reading date & time']);
+    const levels = warnings.map((w) => n(w['Credit threshold (GHS)'])).filter((x) => x != null);
+    const when = (level) => rate > 0 && isFinite(at) ? new Date(at + Math.max(credit - level, 0) / rate * 864e5).toISOString().slice(0, 19) : null;
+    return [{ 'GHS per day': rate, 'Red date': levels.length ? when(Math.min(...levels)) : null, 'Zero date': when(0) }];
+  }
+});
+
+dash.calc('daily', {
+  title: 'Use per day between readings',
+  description: 'kWh per day and GH₵ per day for each gap between meter photos.',
+  inputs: ['readings'],
+  fn: (readings) => {
+    const n = (v) => { if (v == null || v === '') return null; if (typeof v === 'object') v = ('number' in v) ? v.number : v.value; const x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
+    return readings.filter((r) => n(r['Days since previous']) > 0).map((r) => ({
+      Reading: r['Reading date & time'],
+      'kWh per day': n(r['kWh used since previous']) / n(r['Days since previous']),
+      'GHS per day': n(r['Credit used since previous (GHS)']) / n(r['Days since previous'])
+    }));
+  }
+});
+</script>
+
+<script>
+const fmt2 = d3.format(',.2f'), fmt1 = d3.format(',.1f');
+const fmtDT = d3.timeFormat('%-d %b, %-I:%M %p'), fmtD = d3.timeFormat('%-d %b');
+const ok = (id) => dash.data(id).status === 'ok';
+const row0 = (id) => (ok(id) && dash.data(id).data[0]) || null;
+function setText(el, id, field, f) {
+  const r = row0(id);
+  if (!r) { el.textContent = '—'; return; }
+  const v = r[field];
+  el.textContent = f ? f(v) : String(v ?? '—');
+}
+const numF = (f) => (v) => { const x = egNum(v); return x == null ? '—' : f(x); };
+const errRow = (tb, cols, msg) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols; td.className = 'eg-err'; td.textContent = msg; tr.append(td); tb.append(tr); };
+
+/* Tabs */
+const views = ['home', 'charts', 'readings', 'topups', 'appliances'];
+function showView(name) {
+  if (!views.includes(name)) name = 'home';
+  document.querySelectorAll('.eg-view').forEach((s) => { s.hidden = s.id !== name; });
+  document.querySelectorAll('.eg-nav button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === name)));
+  dash.setLink(name);
+}
+document.querySelectorAll('.eg-nav button').forEach((b) => b.addEventListener('click', () => { showView(b.dataset.view); const t = document.getElementById('top'); if (t) t.scrollIntoView({ block: 'start' }); }));
+showView((location.hash || '').replace('#', '') || 'home');
+let egPrev = 'home';
+window.addEventListener('beforeprint', () => { const cur = document.querySelector('.eg-view:not([hidden])'); egPrev = cur ? cur.id : 'home'; document.querySelectorAll('.eg-view').forEach((s) => { s.hidden = false; }); });
+window.addEventListener('afterprint', () => showView(egPrev));
+
+/* Status banner colour */
+dash.onData(() => {
+  const b = document.getElementById('status-banner');
+  if (!b) return;
+  const r = row0('topup');
+  b.classList.toggle('is-ok', !!r && r.Status === 'OK');
+  b.classList.toggle('is-amber', !!r && (r.Status === 'AMBER' || r.Status === 'WATCH'));
+  b.classList.toggle('is-red', !!r && r.Status === 'RED');
+});
+
+dash.draw('t-days', (el) => setText(el, 'kpis', 'Days of credit left', numF(fmt1)));
+dash.draw('t-ghsday', (el) => setText(el, 'kpis', 'Credit used per day (GHS)', numF(fmt2)));
+dash.draw('t-kwhday', (el) => setText(el, 'kpis', 'Avg daily use (kWh)', numF(fmt2)));
+dash.draw('t-total', (el) => setText(el, 'kpis', 'TOTAL register (kWh)', numF(fmt1)));
+const dtF = (v) => { const d = egDate(v); return d ? fmtDT(d) : '—'; };
+['s-total', 's-month'].forEach((k) => dash.draw(k, (el) => setText(el, 'latest', 'Status')));
+/* Live balance: Ghana is on UTC, so sheet times are read as UTC and compared with the clock. */
+const readAt = (r) => r['Read at (ms, Ghana time)'];
+function ticking(name, text) {
+  dash.draw(name, {
+    mount: (el) => { const made = { r: null }; made.show = () => { el.textContent = made.r ? text(made.r, Date.now()) : '—'; }; made.timer = setInterval(made.show, 1000); return made; },
+    update: (el, made) => { made.r = row0('live'); made.show(); },
+    unmount: (el, made) => { if (made) clearInterval(made.timer); }
+  });
+}
+const daysSince = (r, now) => Math.max(0, now - readAt(r)) / 864e5;
+const left = (r, rate, now) => rate > 0 && r.Credit != null && isFinite(readAt(r)) ? r.Credit + r['Top-ups since'] - rate * daysSince(r, now) : null;
+const show = (v) => v == null ? '—' : fmt2(Math.max(0, v));
+const balance = (r, rate, now) => show(left(r, rate, now));
+const margin = (r, now) => r['One-day margin (GHS)'] == null || !isFinite(readAt(r)) ? null : Math.max(r['Smallest margin (GHS)'], r['One-day margin (GHS)'] * Math.sqrt(daysSince(r, now)));
+const edge = (r, now, sign) => { const b = left(r, r['Estimate GHS per day'], now), m = margin(r, now); return b == null || m == null ? null : Math.min(b + sign * m, r.Credit + r['Top-ups since']); };
+ticking('live-avg', (r, now) => balance(r, r['Estimate GHS per day'], now));
+ticking('live-margin', (r, now) => show(margin(r, now)));
+ticking('live-low', (r, now) => show(edge(r, now, -1)));
+ticking('live-high', (r, now) => show(edge(r, now, 1)));
+ticking('live-latest', (r, now) => balance(r, r['Latest GHS per day'], now));
+ticking('live-age', (r, now) => { const s = Math.max(0, Math.floor((now - readAt(r)) / 1000)); if (!isFinite(s)) return '—'; const d = Math.floor(s / 86400); return (d ? d + ' d ' : '') + Math.floor(s % 86400 / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min ' + s % 60 + ' s'; });
+dash.draw('live-rate', (el) => setText(el, 'live', 'Estimate GHS per day', numF(fmt2)));
+dash.draw('live-method', (el) => setText(el, 'live', 'Method', (v) => v ? v.charAt(0).toLowerCase() + v.slice(1) : '—'));
+dash.draw('acc-in', (el) => setText(el, 'accuracy', 'Inside range'));
+dash.draw('acc-n', (el) => setText(el, 'accuracy', 'Checks'));
+dash.draw('acc-avg', (el) => setText(el, 'accuracy', 'Average miss (GHS)', numF(fmt2)));
+dash.draw('live-credit', (el) => setText(el, 'live', 'Credit', numF(fmt2)));
+const srcText = (v) => /^upload/i.test(v) ? 'Upload time' : /exif/i.test(v) && !/not exif/i.test(v) ? 'Photo time' : /filename/i.test(v) ? 'File name time' : v;
+dash.draw('live-when', (el) => { const r = row0('live'); el.textContent = r && isFinite(readAt(r)) ? srcText(r['Time source']) + ': ' + d3.utcFormat('%a %-d %b, %-I:%M %p')(new Date(readAt(r))) : '—'; });
+dash.draw('live-src', (el) => { const r = row0('live'); el.textContent = !r ? '—' : /^upload/i.test(r['Time source']) ? 'The photo carried no capture time, so it was taken at or before this.' : /filename/i.test(r['Time source']) ? 'Taken from the photo’s file name.' : 'When the photo was captured.'; });
+dash.draw('t-rate', (el) => setText(el, 'kpis2', 'Avg cost per kWh (GHS)', numF(fmt2)));
+dash.draw('t-spend', (el) => setText(el, 'kpis', 'December spend (GHS)', numF(fmt2)));
+dash.draw('t-month', (el) => setText(el, 'latest', 'Month kWh', numF(d3.format(',.0f'))));
+dash.draw('p-avg', (el) => setText(el, 'kpis2', 'Est. next top-up', dtF));
+dash.draw('p-rate', (el) => setText(el, 'pace', 'GHS per day', numF(fmt2)));
+dash.draw('p-red', (el) => setText(el, 'pace', 'Red date', dtF));
+dash.draw('p-zero', (el) => setText(el, 'pace', 'Zero date', dtF));
+[['hi', 0], ['lo', 1]].forEach(([k, i]) => {
+  const put = (name, field, f) => dash.draw('x-' + name + '-' + k, (el) => { const r = ok('extremes') && (dash.data('extremes').data || [])[i]; el.textContent = r ? f(r[field]) : '—'; });
+  put('kwh', 'kWh per day', numF(fmt2)); put('ghs', 'GHS per day', numF(fmt2)); put('per', 'Period', String); put('st', 'Status', String);
+});
+dash.draw('topups-home', (el) => {
+  el.replaceChildren();
+  const st = dash.data('purchases').status;
+  if (st !== 'ok') { el.textContent = st === 'error' ? 'Top-ups could not load.' : '—'; return; }
+  dash.data('purchases').data.filter((r) => egDate(r['Purchase date & time'])).slice().reverse().forEach((r) => {
+    const row = document.createElement('div'); row.className = 'eg-top';
+    const a = document.createElement('div'), w = document.createElement('div'), n = document.createElement('div'), b = document.createElement('b');
+    w.textContent = fmtDT(egDate(r['Purchase date & time']));
+    n.className = 'eg-small'; n.textContent = 'Receipt ' + String(r['Receipt ref'] ?? '').replace(/^'/, '') + ' · ' + String(r['Status'] ?? '');
+    b.textContent = 'GH₵' + cell(r['Amount paid (GHS)'], fmt2);
+    a.append(w, n); row.append(a, b); el.append(row);
+  });
+});
+
+dash.draw('status-pill', (el) => { const r = row0('topup'); el.textContent = r ? r.Status : '—'; });
+dash.draw('status-text', (el) => {
+  const r = row0('topup');
+  if (!r) { el.textContent = dash.data('topup').status === 'error' ? 'Status could not load.' : '—'; return; }
+  el.textContent = r.Status === 'RED' ? 'Credit at or below GH₵' + fmt2(r.Red) + '. Top up now.'
+    : r.Status === 'AMBER' ? 'Credit at or below GH₵' + fmt2(r.Amber) + '. Top up soon.'
+    : r.Status === 'WATCH' ? 'Credit was close to your GH₵' + fmt2(r.Amber) + ' warning level at the last reading. Plan a top-up.'
+    : 'Credit is above your GH₵' + fmt2(r.Amber) + ' warning level.';
+});
+
+function levelRows() {
+  if (!ok('warnings')) return [];
+  return dash.data('warnings').data.map((w) => ({ name: String(w['Level'] ?? ''), thr: egNum(w['Credit threshold (GHS)']), status: String(w['Status now'] ?? ''), when: w['Est. date reached'] }))
+    .filter((w) => w.thr != null).sort((a, b) => b.thr - a.thr);
+}
+const levelColor = (i, n) => (i === n - 1 && n > 1) ? 'var(--color-bad)' : 'var(--color-warn)';
+function drawLevels(el) {
+  el.replaceChildren();
+  if (dash.data('warnings').status === 'error') { const p = document.createElement('p'); p.className = 'eg-err'; p.textContent = 'Warning levels could not load.'; el.append(p); return; }
+  const lv = levelRows();
+  if (!lv.length) { el.textContent = '—'; return; }
+  lv.forEach((w, i) => {
+    const row = document.createElement('div'); row.className = 'eg-level';
+    const dot = document.createElement('span'); dot.className = 'eg-dot'; dot.style.background = levelColor(i, lv.length);
+    const mid = document.createElement('div');
+    const t = document.createElement('div'); t.textContent = w.name + ' · GH₵' + fmt2(w.thr);
+    const s = document.createElement('div'); s.className = 'eg-small'; const d = egDate(w.when);
+    s.textContent = w.status === 'Reached' ? 'Reached' : d && d < new Date() ? 'Probably passed already (Estimated)' : 'Expected (Estimated)';
+    mid.append(t, s);
+    const right = document.createElement('div'); right.style.fontWeight = '500'; right.textContent = w.status === 'Reached' ? 'Now' : (d ? fmtDT(d) : String(w.when ?? '—'));
+    row.append(dot, mid, right); el.append(row);
+  });
+}
+dash.draw('levels-home', drawLevels);
+dash.draw('levels', drawLevels);
+
+function tipFor(box) {
+  let tip = box.querySelector('.eg-tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'eg-tip'; tip.hidden = true; box.append(tip); }
+  return tip;
+}
+function showTip(box, tip, ev, text) {
+  const r = box.getBoundingClientRect();
+  tip.textContent = text; tip.hidden = false;
+  const x = Math.min(Math.max(ev.clientX - r.left + 10, 0), Math.max(r.width - tip.offsetWidth, 0));
+  tip.style.left = x + 'px'; tip.style.top = Math.max(ev.clientY - r.top - 34, 0) + 'px';
+}
+
+dash.draw('credit-chart', (el) => {
+  el.replaceChildren();
+  const st = dash.data('readings').status;
+  if (st !== 'ok') { if (st === 'error') { const p = document.createElement('p'); p.className = 'eg-err'; p.textContent = 'Readings could not load.'; el.append(p); } return; }
+  const pts = dash.data('readings').data.map((r) => ({ d: egDate(r['Reading date & time']), v: egNum(r['Credit of record (GHS)']) })).filter((p) => p.d && p.v != null);
+  if (!pts.length) { el.textContent = 'No readings yet.'; return; }
+  const lv = levelRows();
+  const W = el.clientWidth || 300, H = 200, m = { t: 10, r: 12, b: 24, l: 36 };
+  const x = d3.scaleTime().domain(d3.extent(pts, (p) => p.d)).range([m.l, W - m.r]);
+  if (pts.length === 1) x.domain([d3.timeDay.offset(pts[0].d, -1), d3.timeDay.offset(pts[0].d, 1)]);
+  const y = d3.scaleLinear().domain([0, Math.max(d3.max(pts, (p) => p.v), d3.max(lv, (w) => w.thr) || 0) * 1.1]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Line chart of meter credit in cedis after each reading, with amber and red top-up levels');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.min(pts.length + 1, Math.floor(W / 80)))).tickFormat(fmtD));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
+  lv.forEach((w, i) => {
+    const c = levelColor(i, lv.length);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(w.thr)).attr('y2', y(w.thr)).style('stroke', c).attr('stroke-width', 2).attr('stroke-dasharray', '6 4');
+    svg.append('text').attr('x', W - m.r - 4).attr('y', y(w.thr) - 4).attr('text-anchor', 'end').style('fill', c).style('font-size', 'var(--cds-font-size-caption)').text((i === lv.length - 1 && lv.length > 1 ? 'Red ' : 'Amber ') + fmt2(w.thr));
+  });
+  svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 3).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p.v)));
+  const tip = tipFor(el);
+  svg.selectAll('circle').data(pts).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.v)).attr('r', 5).style('fill', dash.colors[0]).style('stroke', 'var(--color-bg)').attr('stroke-width', 2)
+    .on('pointerenter pointermove', (ev, p) => showTip(el, tip, ev, fmtDT(p.d) + ' · GH₵' + fmt2(p.v)))
+    .on('pointerleave', () => { tip.hidden = true; });
+});
+
+dash.draw('daily-chart', (el) => {
+  el.replaceChildren();
+  const st = dash.data('daily').status;
+  if (st !== 'ok') { if (st === 'error') { const p = document.createElement('p'); p.className = 'eg-err'; p.textContent = 'Daily use could not load.'; el.append(p); } return; }
+  const rows = (dash.data('daily').data || []).map((r) => ({ d: egDate(r.Reading), k: r['kWh per day'], g: r['GHS per day'] })).filter((r) => r.d && isFinite(r.k));
+  if (!rows.length) { el.textContent = 'Needs at least two readings.'; return; }
+  const W = el.clientWidth || 300, H = 200, m = { t: 16, r: 36, b: 24, l: 32 };
+  const x = d3.scaleBand().domain(rows.map((r, i) => i)).range([m.l, W - m.r]).padding(0.35);
+  const yk = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.k) * 1.15]).nice().range([H - m.b, m.t]);
+  const yg = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.g) * 1.15]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Bar chart of kWh per day, with dots for cedis per day, for each gap between readings');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(yk).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d3.range(rows.length - 1, -1, -Math.max(1, Math.ceil(rows.length * 46 / (W - m.l - m.r))))).tickFormat((i) => fmtD(rows[i].d)));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(yk).ticks(4));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(yg).ticks(4));
+  const tip = tipFor(el);
+  const label = (r) => 'To ' + fmtDT(r.d) + ' · ' + fmt2(r.k) + ' kWh/day · GH₵' + fmt2(r.g) + '/day';
+  svg.selectAll('rect.bar').data(rows).join('rect').attr('class', 'bar').attr('x', (r, i) => x(i)).attr('width', x.bandwidth()).attr('y', (r) => yk(r.k)).attr('height', (r) => yk(0) - yk(r.k)).attr('rx', 4).style('fill', dash.colors[1] || dash.colors[0])
+    .on('pointerenter pointermove', (ev, r) => showTip(el, tip, ev, label(r))).on('pointerleave', () => { tip.hidden = true; });
+  svg.selectAll('text.bl').data(rows).join('text').attr('class', 'bl').attr('x', (r, i) => x(i) + x.bandwidth() / 2).attr('y', (r) => yk(r.k) - 4).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text((r) => x.bandwidth() < 20 ? d3.format('.0f')(r.k) : fmt1(r.k));
+  svg.selectAll('circle').data(rows).join('circle').attr('cx', (r, i) => x(i) + x.bandwidth() / 2).attr('cy', (r) => yg(r.g)).attr('r', 6).style('fill', dash.colors[2] || dash.colors[0]).style('stroke', 'var(--color-bg)').attr('stroke-width', 2)
+    .on('pointerenter pointermove', (ev, r) => showTip(el, tip, ev, label(r))).on('pointerleave', () => { tip.hidden = true; });
+});
+
+const cell = (v, f) => { const n = egNum(v); return n == null ? (v == null ? '' : String(v)) : f(n); };
+
+dash.draw('readings-table', (tb) => {
+  tb.replaceChildren();
+  const st = dash.data('readings').status;
+  if (st !== 'ok') { if (st === 'error') errRow(tb, 9, 'Readings could not load.'); return; }
+  const rows = dash.data('readings').data.filter((r) => egDate(r['Reading date & time'])).slice().reverse();
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = String(r['TOTAL (kWh)'] ?? '');
+    [fmtDT(egDate(r['Reading date & time'])), srcText(String(r['Time source'] ?? '')).replace(/ time$/, ''), cell(r['Credit of record (GHS)'], fmt2), cell(r['kWh used since previous'], fmt2), cell(r['Credit used since previous (GHS)'], fmt2), cell(r['kWh per day'], fmt1), cell(r['Credit used per 24h (GHS)'], fmt2), cell(r['TOTAL (kWh)'], fmt2), String(r['Status'] ?? '')]
+      .forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+    tb.append(tr);
+  });
+});
+
+function fillTable(tb, id, cols, make, rows) {
+  tb.replaceChildren();
+  const st = dash.data(id).status;
+  if (st !== 'ok') { if (st === 'error') errRow(tb, cols, 'This table could not load.'); return; }
+  if (!rows().length) { errRow(tb, cols, 'Needs more readings.'); return; }
+  rows().forEach((r) => {
+    const tr = document.createElement('tr'), [key, cells] = make(r);
+    tr.dataset.key = key;
+    cells.forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+    tb.append(tr);
+  });
+}
+const signed = (f) => (v) => v == null ? '—' : (v < 0 ? '−' : '+') + f(Math.abs(v));
+dash.draw('checks-table', (tb) => fillTable(tb, 'checks', 6, (r) => [r.Reading, [fmtDT(egDate(r.Reading)), fmt1(r['Days since previous']), fmt2(r['Estimated credit (GHS)']), fmt2(r['Actual credit (GHS)']), signed(fmt2)(r['Miss (GHS)']), signed(fmt1)(r['Miss (% of actual credit)'])]], () => dash.data('checks').data.slice().reverse()));
+dash.draw('methods-table', (tb) => fillTable(tb, 'methods', 5, (r) => [r.Method, [r.Method, r['In use'], cell(r['Average miss, all (GHS)'], fmt2), cell(r['Average miss, latest 8 (GHS)'], fmt2), cell(r['GHS per day now'], fmt2)]], () => dash.data('methods').data));
+
+dash.draw('purchases-table', (tb) => {
+  tb.replaceChildren();
+  const st = dash.data('purchases').status;
+  if (st !== 'ok') { if (st === 'error') errRow(tb, 6, 'Top-ups could not load.'); return; }
+  const rows = dash.data('purchases').data.filter((r) => egDate(r['Purchase date & time'])).slice().reverse();
+  if (!rows.length) { errRow(tb, 6, 'No top-ups logged yet.'); return; }
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = String(r['Receipt ref'] ?? '');
+    [fmtDT(egDate(r['Purchase date & time'])), cell(r['Amount paid (GHS)'], fmt2), cell(r['Credit after (GHS)'], fmt2), cell(r['Units (kWh)'], fmt1), String(r['Receipt ref'] ?? '').replace(/^'/, ''), String(r['Status'] ?? '')]
+      .forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+    tb.append(tr);
+  });
+});
+
+dash.draw('appliances-table', (tb) => {
+  tb.replaceChildren();
+  const st = dash.data('appliances').status;
+  if (st !== 'ok') { if (st === 'error') errRow(tb, 3, 'Appliances could not load.'); return; }
+  const rows = dash.data('appliances').data.filter((r) => r['Appliance'])
+    .map((r) => ({ r, k: egNum(r['Est. kWh per day']) }))
+    .sort((a, b) => (b.k ?? -1) - (a.k ?? -1));
+  rows.forEach(({ r, k }) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = String(r['Appliance']);
+    const a = document.createElement('td'); a.className = 'wrap'; a.textContent = String(r['Appliance']);
+    const b = document.createElement('td'); b.textContent = k == null ? 'Not yet' : fmt2(k);
+    const c = document.createElement('td'); c.className = 'wrap'; c.style.textAlign = 'left'; c.textContent = String(r['Usage pattern'] ?? '');
+    tr.append(a, b, c); tb.append(tr);
+  });
+});
+</script>

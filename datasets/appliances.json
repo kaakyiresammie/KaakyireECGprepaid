@@ -1,0 +1,25 @@
+{
+  "description": "Household appliances and estimated use, from the Appliances tab of the tracker.",
+  "source": {
+    "args": {
+      "container": {
+        "id": "YOUR_SHEET_ID",
+        "kind": "project"
+      },
+      "engine": "workbook",
+      "payload": {
+        "kind": "readCells",
+        "range": "A1:I60",
+        "sheet": "Appliances"
+      },
+      "ref": {
+        "id": "YOUR_SHEET_NODE_ID",
+        "object": "node"
+      }
+    },
+    "connector": "Claude Docs",
+    "kind": "call",
+    "tool": "read"
+  },
+  "title": "Appliances"
+}

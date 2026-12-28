@@ -1,0 +1,25 @@
+{
+  "description": "ECG top-ups from the Purchases tab of the tracker.",
+  "source": {
+    "args": {
+      "container": {
+        "id": "YOUR_SHEET_ID",
+        "kind": "project"
+      },
+      "engine": "workbook",
+      "payload": {
+        "kind": "readCells",
+        "range": "A1:N200",
+        "sheet": "Purchases"
+      },
+      "ref": {
+        "id": "YOUR_SHEET_NODE_ID",
+        "object": "node"
+      }
+    },
+    "connector": "Claude Docs",
+    "kind": "call",
+    "tool": "read"
+  },
+  "title": "Top-up purchases"
+}

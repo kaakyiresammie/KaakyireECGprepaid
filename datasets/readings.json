@@ -1,0 +1,25 @@
+{
+  "description": "Each meter photo session from the Readings tab of the tracker.",
+  "source": {
+    "args": {
+      "container": {
+        "id": "YOUR_SHEET_ID",
+        "kind": "project"
+      },
+      "engine": "workbook",
+      "payload": {
+        "kind": "readCells",
+        "range": "A1:S400",
+        "sheet": "Readings"
+      },
+      "ref": {
+        "id": "YOUR_SHEET_NODE_ID",
+        "object": "node"
+      }
+    },
+    "connector": "Claude Docs",
+    "kind": "call",
+    "tool": "read"
+  },
+  "title": "Meter readings"
+}

@@ -1,0 +1,25 @@
+{
+  "description": "The top row of figures on the tracker's Dashboard tab.",
+  "source": {
+    "args": {
+      "container": {
+        "id": "YOUR_SHEET_ID",
+        "kind": "project"
+      },
+      "engine": "workbook",
+      "payload": {
+        "kind": "readCells",
+        "range": "B5:H6",
+        "sheet": "Dashboard"
+      },
+      "ref": {
+        "id": "YOUR_SHEET_NODE_ID",
+        "object": "node"
+      }
+    },
+    "connector": "Claude Docs",
+    "kind": "call",
+    "tool": "read"
+  },
+  "title": "Tracker headline figures"
+}
