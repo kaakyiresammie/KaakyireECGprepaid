@@ -149,7 +149,7 @@ dt { color: var(--muted); } dd { margin: 0; }
 @media (min-width: 820px) { .main-row .tile { min-height: 90px; justify-content: center; } }
 @media (min-width: 640px) { .three { grid-template-columns: repeat(3, 1fr); } }
 .sums { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); margin: 8px 0; } .sums .hue { --shine: 21px; justify-content: space-between; gap: 2px; padding: 8px 5px 11px; white-space: normal; } .sums dt { color: inherit; font-size: 13px; line-height: 1.3; } .sums dd { font-weight: 700; font-size: clamp(14px, 4.1vw, 23px); line-height: 1.35; white-space: nowrap; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
-.button { display: block; margin-top: 9px; padding: 9px 14px; border-radius: 10px; box-shadow: var(--raised); text-align: center; font-size: 14px; color: #fff; background: var(--fill); } .button:hover { text-decoration: none; filter: brightness(1.12); }
+.button { display: block; margin-top: 9px; padding: 9px 14px; border-radius: 10px; box-shadow: var(--raised); text-align: center; font-size: 14px; color: #fff; background: var(--fill); } .button:hover { text-decoration: none; }
 
 /* Controls */
 select, input { height: 40px; padding: 0 10px; border: 1px solid var(--axis); border-radius: 10px; background: var(--card); color: var(--ink); font: 500 16px/1 Inter, Roboto, system-ui, sans-serif; }
@@ -255,7 +255,6 @@ td .over { display: inline-block; }
   .sect::details-content, .entry::details-content, .fold::details-content { height: 0; overflow: clip; transition: height .24s ease, content-visibility .24s allow-discrete; }
   .sect[open]::details-content, .entry[open]::details-content, .fold[open]::details-content { height: auto; }
   .sect > summary::after, .entry-head::after { transition: transform .24s; }
-  @media (hover: hover) { .card:hover { box-shadow: var(--lift); } .entry:hover { transform: translateY(-2px); box-shadow: var(--lift); } .tile:hover { transform: translateY(-2px); filter: brightness(1.05); } a.hue:hover:not(:active) { transform: perspective(500px) translateY(-3px) rotateX(-4deg); } .month button:hover { transform: scale(1.05); } }
 }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } .current { display: none; } }
 @keyframes current { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } } @keyframes current-half { from { stroke-dashoffset: 150; } to { stroke-dashoffset: 50; } }
@@ -323,3 +322,40 @@ footer { max-width: 80ch; margin-top: 14px; font-size: 12.5px; line-height: 1.45
 
 .month + .legend { margin-top: 9px; }
 @media (max-width: 380px) { .report .rows { font-size: 13px; } .report .rows div { column-gap: 4px; } .report .rows dd small { margin-right: 5px; font-size: 12px; } .arcs svg { width: 36px; } .month .added small:last-child { font-size: 10.5px; } }
+
+/* Under a mouse only: never on touch screens, in the preview or on paper. Colour and shadow answer first; movement is added further down, unless the reader asked for less of it. */
+@media screen and (hover: hover) and (pointer: fine) {
+  html:not(.paper) {
+    --over: color-mix(in srgb, var(--blue) 9%, transparent);
+    .side nav a:hover { color: #fff; background: #ffffff14; box-shadow: inset 3px 0 0 #45c4cb; } .side nav a:hover svg { color: #6fe0e4; }
+    .theme:hover { color: #fff; border-color: #45c4cb; background: linear-gradient(180deg, #245261, #193a45); }
+    .sect[open]::details-content, .fold[open]::details-content { overflow-clip-margin: 12px; } /* room for a lifted tile */
+    .card:hover { box-shadow: var(--lift); } .entry:hover { border-color: var(--blue); box-shadow: var(--lift); }
+
+    a.hue:hover { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .7), inset 0 0 0 1.5px rgb(255 255 255 / .38), inset 0 -9px 14px -6px rgb(0 0 0 / .3), 0 3px 0 color-mix(in srgb, var(--to) 72%, #000), 0 18px 30px -8px color-mix(in srgb, var(--from) 95%, transparent); }
+    .tile:hover { border-color: var(--c); box-shadow: inset 0 -3px 0 var(--c), 0 10px 20px -4px color-mix(in srgb, var(--c) 38%, transparent); }
+
+    .plain:not(.main):hover, .more:hover, .amounts button:not([aria-pressed="true"]):hover { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 17%, var(--card)); }
+    .tools .main:hover, .button:hover { filter: brightness(1.14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 6px 16px -3px rgb(12 95 105 / .6); }
+    .switch button:not([aria-pressed="true"]):hover { color: var(--ink); background: color-mix(in srgb, var(--card) 60%, transparent); }
+    :is(select, input):hover { border-color: var(--blue); } select { cursor: pointer; }
+    summary:hover::after, .entry summary:hover .entry-head::after { border-color: var(--blue); } .sect > summary:hover h2 { color: var(--blue); }
+
+    tbody tr:hover td, .rows div:hover, .level:hover, .bars > div:hover { background: var(--over); }
+    tbody tr:hover td:first-child { box-shadow: -7px 0 0 var(--over); } tbody tr:hover td:last-child { box-shadow: 7px 0 0 var(--over); } :is(.rows div, .level, .bars > div):hover { box-shadow: -7px 0 0 var(--over), 7px 0 0 var(--over); }
+    .striped tbody tr:hover td { background: color-mix(in srgb, var(--blue) 18%, var(--card)); box-shadow: none; } .striped tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--blue); }
+
+    .month button { position: relative; } .month button:hover { z-index: 1; } .month button:not([aria-pressed="true"]):hover { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--blue), 0 8px 16px rgb(0 0 0 / .28); }
+    .chart rect { cursor: crosshair; }
+  }
+}
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.paper) {
+    .side nav a, .side nav svg, .theme svg, .button, .plain, select, input, td, .rows div, .level, .bars > div, .sect h2 { transition: transform .18s, box-shadow .18s, border-color .18s, background-color .18s, color .18s, filter .18s; }
+    .side nav a:hover svg { transform: translateX(2px) scale(1.1); } .theme:hover svg { transform: rotate(24deg); }
+    .entry:hover, .tile:hover:not(:active) { transform: translateY(-3px); } a.hue:hover:not(:active) { transform: perspective(500px) translateY(-4px) rotateX(-4deg); }
+    :is(.plain, .button, .more, .amounts button):hover:not(:active) { transform: translateY(-1px); }
+    .month button:hover:not(:active) { transform: scale(1.07); }
+    .chart path { transition: opacity .15s; }
+  }
+}
