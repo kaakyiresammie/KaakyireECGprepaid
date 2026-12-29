@@ -350,7 +350,7 @@ window.EG_DATA = {
   "appliances": [
    {
     "Appliance": "Inverter air conditioner",
-    "Usage pattern": "Regular use, about 9 hours a day",
+    "Usage pattern": "Regular use, about 9 hours a day; more on weekends",
     "Est. kWh per day": 13.644
    },
    {
