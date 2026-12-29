@@ -20,7 +20,7 @@ Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed,
 - `assets/`: styles, calculations, drawing code and the chart library (D3)
 - `build.py`: rebuilds the website from the tracker spreadsheet
 - `reports/`: the month, year and overall reports as PDF files, written by `tools/reports.cjs`
-- `manifest.webmanifest`: lets a phone add the website to its home screen
+- `manifest.webmanifest`: lets a phone add the website to its home screen. If the name or icon changes, give the icon files new names and raise `?v=` on the manifest link in `page.html`, or phones keep installing the old one from their cache.
 - `claude-dashboard/`: the source of the original dashboard on Claude. The website does not use it, but `assets/calcs.js` holds the same calculations.
 
 ## Updating after new readings
