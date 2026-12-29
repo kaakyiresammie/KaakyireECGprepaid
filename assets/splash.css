@@ -1,0 +1,59 @@
+/* The opening. Its first frame is the app icon at the size and colour the phone's own start screen uses, so one runs into the other. */
+@property --hole { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.splash { display: none; }
+.launch { overflow: hidden; background: #0a1216; }
+.launch .splash { --o: cubic-bezier(.2, .8, .2, 1); position: fixed; inset: 0; z-index: 99; display: block; overflow: hidden; background: #0a1216; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.splash > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.splash svg { stroke: none; }
+.splash .glow { width: 150vmax; height: 150vmax; background: radial-gradient(circle, rgb(25 184 196 / .3), rgb(25 184 196 / .08) 24%, transparent 46%); animation: s-glow 2.7s ease-out both; }
+.splash .wires { width: 1200px; height: 1200px; fill: none; stroke-width: 2; }
+.splash .wires .run { stroke: #7ff0ea; stroke-width: 3; stroke-dasharray: 16 200; stroke-dashoffset: 16; animation: s-run .85s cubic-bezier(.5, 0, .8, .6) calc(var(--i) * 45ms) 2 both; }
+.splash .wires .wire { stroke: #1d4a55; animation: s-fade .5s both; }
+.splash .wires circle { fill: #2f7d88; animation: s-fade .5s calc(.1s + var(--i) * 45ms) both; }
+.splash .mark { width: min(62vw, 300px); aspect-ratio: 1; overflow: visible; }
+.mark .ghost { animation: s-ghost .4s ease-out both; }
+.mark .ring { stroke-dasharray: 100; animation: s-ring .85s cubic-bezier(.6, 0, .2, 1) .25s both; }
+.mark .bolt, .mark .arms, .mark .shock { transform-origin: 256px 256px; }
+.mark .bolt { animation: s-bolt .32s cubic-bezier(.5, 0, .3, 1) .85s both; }
+.mark .arms { animation: s-arms .5s var(--o) 1.08s both; }
+.mark .shock { fill: none; stroke: #ffd766; stroke-width: 6; opacity: 0; animation: s-shock .75s ease-out 1.12s; }
+.splash .flash { inset: 0; left: 0; top: 0; translate: none; background: radial-gradient(circle, #fff, rgb(255 236 190 / .55) 12%, rgb(140 240 235 / .22) 30%, transparent 58%); animation: s-flash .42s ease-out 1.1s both; }
+.splash .name { top: calc(50% + min(31vw, 150px)); translate: -50% 0; width: max-content; max-width: 94vw; margin: 0; text-align: center; line-height: 1; }
+.name b { display: block; overflow: hidden; padding: 4px 2px 9px; font-size: clamp(38px, 11.5vw, 60px); font-weight: 750; letter-spacing: -.025em; }
+.name b i { display: inline-block; font-style: normal; animation: s-letter .5s var(--o) calc(1.2s + var(--i) * 38ms) both; }
+.name span { display: block; font-size: clamp(17px, 5vw, 24px); font-weight: 500; color: #8fe3e2; animation: s-sub .6s var(--o) 1.55s both; }
+.name svg { display: block; width: 190px; height: 34px; margin: 20px auto 0; fill: none; stroke-width: 2.5; }
+.name svg path { stroke-dasharray: 100; stroke: #ffc94a; animation: s-beat 1.05s ease-in-out 1.6s both; }
+.name svg path:first-child { stroke-dasharray: none; stroke: #1d4a55; animation: s-fade .4s 1.5s both; }
+.splash::after { content: ""; animation: splash-time 2.75s both; }
+/* The way in: the ring opens and the dashboard comes through it */
+.launched .splash { -webkit-mask: radial-gradient(circle at center, transparent calc(var(--hole) - 2px), #000 var(--hole)); mask: radial-gradient(circle at center, transparent calc(var(--hole) - 2px), #000 var(--hole)); animation: s-open .68s cubic-bezier(.6, 0, .75, .5) both; pointer-events: none; }
+.launched .splash .mark { animation: s-through .68s cubic-bezier(.6, 0, .75, .5) both; } .launched .splash .name { animation: s-out .22s both; }
+@keyframes splash-time { to { opacity: 1; } }
+@keyframes s-fade { from { opacity: 0; } }
+@keyframes s-glow { 0% { opacity: 0; scale: .5; } 38% { opacity: .55; } 44% { opacity: 1; scale: 1.1; } to { opacity: .8; scale: 1; } }
+@keyframes s-run { from { opacity: 0; } 12% { opacity: 1; } to { stroke-dashoffset: -184; } }
+@keyframes s-ghost { to { opacity: .1; } }
+@keyframes s-ring { from { stroke-dashoffset: 101; } to { stroke-dashoffset: 0; } }
+@keyframes s-beat { from { stroke-dashoffset: 101; opacity: 0; } 6% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes s-bolt { from { opacity: 0; transform: translate(70px, -230px) scale(1.5); } 30% { opacity: 1; } 80% { transform: translate(-3px, 9px) scale(.97); } }
+@keyframes s-arms { from { opacity: 0; transform: translateX(90px); } }
+@keyframes s-shock { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(2.1); stroke-width: 1; } }
+@keyframes s-flash { from { opacity: 0; } 18% { opacity: .6; } to { opacity: 0; } }
+@keyframes s-letter { from { opacity: 0; transform: translateY(105%) rotate(7deg); } }
+@keyframes s-sub { from { opacity: 0; letter-spacing: .22em; } }
+@keyframes s-open { from { --hole: 0px; } to { --hole: 78vmax; } }
+@keyframes s-through { to { scale: 7; opacity: 0; } }
+@keyframes s-out { to { opacity: 0; } }
+/* Less motion asked for: the logo and name stand still, then fade */
+@media (prefers-reduced-motion: reduce) {
+  .splash *, .splash::after { animation: none !important; } .splash .glow { opacity: .8; } .splash .wires .run, .mark .shock, .splash .flash { display: none; }
+  .splash::after { animation: splash-time 1.4s both !important; }
+  .launched .splash { mask: none; -webkit-mask: none; animation: s-out .3s both; }
+}
+@media print { .launch .splash { display: none; } }
+/* The logo beside the name in the menus: a small charge every few seconds */
+.brand svg.logo, .side .brand svg.logo { width: 38px; height: 38px; padding: 0; background: #0a1216; border-radius: 10px; fill: none; box-shadow: inset 0 0 0 1px #24424b; }
+.brand svg.logo { background: radial-gradient(circle, #17505c, #0c1c22 75%); }
+@media (prefers-reduced-motion: no-preference) { .logo-bolt { transform-origin: 256px 256px; animation: logo-charge 6s ease-in-out infinite; } }
+@keyframes logo-charge { 0%, 88%, to { transform: none; } 92% { transform: scale(1.16); } 95% { transform: scale(.97); } 97.5% { transform: scale(1.07); } }
