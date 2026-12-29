@@ -33,6 +33,10 @@ Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed,
 
 The estimated balance counts down by itself between updates. Everything else changes only when the website is rebuilt.
 
+## Uploading photos
+
+The Upload button opens a private page on Claude that only the owner can open, signed in. Meter photos go there and never into this repository. Readings appear here after they are logged and the website is rebuilt.
+
 ## Privacy
 
 This repository and the website are public. Dates, times, credit, kWh and GH₵ figures are published. The meter number and receipt numbers appear only as hashes made with a private key. The customer account, GEO code, photo names and spreadsheet link are left out. `build.py` stops if any of these would be published.

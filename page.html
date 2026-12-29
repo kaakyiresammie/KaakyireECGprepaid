@@ -32,6 +32,7 @@
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.3l3.3 2"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 6.5l6 6 4-4 8 8.5M21 11.5V17h-5.5"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.500V20h-5.500v-5.500h-5V20H4z"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01"/></symbol>
 </svg>
@@ -72,7 +73,7 @@
 <section data-view="home" aria-label="Home">
   <div class="head">
     <div><h1>Electricity at a glance</h1><p>Welcome back, Kaakyire. Updated {{updated}}.</p></div>
-    <div class="tools"><button type="button" class="plain main" data-pdf aria-label="Preview this page and save it as a PDF"><svg aria-hidden="true"><use href="#i-save"/></svg>PDF</button></div>
+    <div class="tools"><a class="plain main" href="https://claude.ai/artifact/Ftc3H1bYPExtp4T5vP1Hup" target="_blank" rel="noopener" aria-label="Upload meter photos (private, opens on Claude)"><svg aria-hidden="true"><use href="#i-camera"/></svg>Upload</a><button type="button" class="plain" data-pdf aria-label="Preview this page and save it as a PDF"><svg aria-hidden="true"><use href="#i-save"/></svg>PDF</button></div>
   </div>
   <p class="status" id="status"><b></b><span></span></p>
   <div class="main-row">
@@ -215,7 +216,7 @@
 <section data-view="readings" aria-label="Readings" hidden>
   <div class="head">
     <div><h1>Readings</h1><p>Latest first. Tap a reading for more.</p></div>
-    <div class="tools"><button type="button" class="plain" data-pdf><svg aria-hidden="true"><use href="#i-save"/></svg>CSV</button><button type="button" class="plain main" data-pdf aria-label="Preview this page and save it as a PDF"><svg aria-hidden="true"><use href="#i-save"/></svg>PDF</button></div>
+    <div class="tools"><a class="plain main" href="https://claude.ai/artifact/Ftc3H1bYPExtp4T5vP1Hup" target="_blank" rel="noopener" aria-label="Upload meter photos (private, opens on Claude)"><svg aria-hidden="true"><use href="#i-camera"/></svg>Upload</a><button type="button" class="plain" data-pdf><svg aria-hidden="true"><use href="#i-save"/></svg>CSV</button><button type="button" class="plain" data-pdf aria-label="Preview this page and save it as a PDF"><svg aria-hidden="true"><use href="#i-save"/></svg>PDF</button></div>
   </div>
   <div class="cards" id="readings-cards"></div>
   <button class="more" type="button" id="readings-more"></button>
