@@ -1,6 +1,6 @@
 {
   "name": "Kaakyire Prepaid Monitor",
-  "short_name": "Kaakyire",
+  "short_name": "KaakyireECG",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
