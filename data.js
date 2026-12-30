@@ -300,23 +300,38 @@ window.EG_DATA = {
     "Credit used per 24h (GHS)": 3.364153275662531,
     "Time source": "Photo timestamp (EXIF)",
     "Period covered (time cycle)": "29 Dec 5:51 AM to 29 Dec 7:20 PM (13.5 h)"
+   },
+   {
+    "Reading date & time": "2026-12-30T05:58:30",
+    "TOTAL (kWh)": 6903.78,
+    "Credit of record (GHS)": 211.53,
+    "kWh used since previous": 5.829999999999927,
+    "Days since previous": 0.44297453703620704,
+    "kWh per day": 13.161027356124096,
+    "Top-ups since previous (GHS)": 0,
+    "Credit used since previous (GHS)": 11.349999999999994,
+    "MONTHLY (kWh)": 209,
+    "Status": "Confirmed",
+    "Credit used per 24h (GHS)": 25.62224022161411,
+    "Time source": "Photo timestamp (EXIF)",
+    "Period covered (time cycle)": "29 Dec 7:20 PM to 30 Dec 5:58 AM (10.6 h)"
    }
   ],
   "kpis": [
    {
-    "Current credit (GHS)": 222.88,
-    "Last reading": "2026-12-29T19:20:37",
-    "TOTAL register (kWh)": 6897.95,
+    "Current credit (GHS)": 211.53,
+    "Last reading": "2026-12-30T05:58:30",
+    "TOTAL register (kWh)": 6903.78,
     "December spend (GHS)": 600,
-    "Avg daily use (kWh)": 6.281179377077926,
-    "Credit used per day (GHS)": 11.813496617757716,
-    "Days of credit left": 18.86655638136579
+    "Avg daily use (kWh)": 6.404932991496002,
+    "Credit used per day (GHS)": 12.061886107867737,
+    "Days of credit left": 17.53705830981301
    }
   ],
   "kpis2": [
    {
-    "Est. next top-up": "2027-01-17T16:08:27",
-    "Avg cost per kWh (GHS)": 1.8807768268597813
+    "Est. next top-up": "2027-01-16T18:51:52",
+    "Avg cost per kWh (GHS)": 1.8832181576111133
    }
   ],
   "warnings": [
@@ -324,13 +339,13 @@ window.EG_DATA = {
     "Level": "Amber: top up soon",
     "Credit threshold (GHS)": 40,
     "Status now": "Not yet",
-    "Est. date reached": "2027-01-13T02:09:22"
+    "Est. date reached": "2027-01-11T20:12:40"
    },
    {
     "Level": "Red: top up now",
     "Credit threshold (GHS)": 20,
     "Status now": "Not yet",
-    "Est. date reached": "2027-01-14T15:38:47"
+    "Est. date reached": "2027-01-13T07:27:04"
    }
   ],
   "purchases": [
@@ -338,7 +353,7 @@ window.EG_DATA = {
     "Purchase date & time": "2026-12-01T09:28:26",
     "Amount paid (GHS)": 200,
     "Credit after (GHS)": 204,
-    "Units (kWh)": 106.33903881829927,
+    "Units (kWh)": 106.20118502558546,
     "Receipt ref": "0a430310",
     "Status": "Confirmed",
     "Write card amount (GHS)": 200
@@ -347,7 +362,7 @@ window.EG_DATA = {
     "Purchase date & time": "2026-12-14T19:49:50",
     "Amount paid (GHS)": 200,
     "Credit after (GHS)": 213.97,
-    "Units (kWh)": 106.33903881829927,
+    "Units (kWh)": 106.20118502558546,
     "Receipt ref": "9e7a7312",
     "Status": "Confirmed",
     "Write card amount (GHS)": 200
@@ -356,7 +371,7 @@ window.EG_DATA = {
     "Purchase date & time": "2026-12-28T18:19:14",
     "Amount paid (GHS)": 200,
     "Credit after (GHS)": 238.02,
-    "Units (kWh)": 106.33903881829927,
+    "Units (kWh)": 106.20118502558546,
     "Receipt ref": "1b710ab7",
     "Status": "Confirmed",
     "Write card amount (GHS)": 200
