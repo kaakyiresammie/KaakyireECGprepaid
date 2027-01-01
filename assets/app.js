@@ -91,7 +91,7 @@
   }
   set('live-rate', dash(rate, f2)); set('live-day', dash(live['Day GHS per day'] / 24, f2)); set('live-night', dash(live['Night GHS per day'] / 24, f2)); set('live-method', (live.Method || '—').replace(/^./, (c) => c.toLowerCase()));
   const acNow = window.egCover(window.egSessions(live['AC times']), readAt, Math.max(readAt, Date.now())).on * 24;
-  set('live-ac', (acNow ? 'AC time recorded since the last reading: ' + f1(acNow) + ' hours. ' : 'No AC time recorded since the last reading. ') + 'Recorded AC time counts GH₵' + f2(live['AC kWh per hour'] * window.egKwh) + ' an hour on top of GH₵' + f2(window.egNoAc * window.egKwh / 24) + ' an hour for the rest of the home.');
+  set('live-ac', (acNow ? 'AC time recorded since the last reading: ' + f1(acNow) + ' hours. ' : 'No AC time recorded since the last reading. ') + 'The AC is an inverter, so each time it goes on it counts GH₵' + f2(window.egAcStart * window.egKwh) + ' an hour for the first ' + window.egAcWarm + ' hours, then GH₵' + f2(live['AC kWh per hour'] * window.egKwh) + ' an hour (Estimated), on top of GH₵' + f2(window.egNoAc * window.egKwh / 24) + ' an hour for the rest of the home.');
   const acc = rows('accuracy')[0];
   if (acc) { set('acc-in', acc['Inside range']); set('acc-n', acc.Checks); set('acc-avg', f2(acc['Average miss (GHS)'])); }
   set('last-credit', f2(live.Credit)); set('last-when', when(readAt)); set('last-status', '(' + last.status + ')');

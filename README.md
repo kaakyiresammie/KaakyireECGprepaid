@@ -35,7 +35,7 @@ The estimated balance counts down by itself between updates. Everything else cha
 
 ## AC times
 
-The round AC button on Home is red while the AC is on. A push is kept in that browser (`assets/ac.js`), so visitors change nothing. On the owner's phone, a GitHub key that may only edit this repository's files also saves it to `ac.json`; the key stays on the phone. `python3 build.py --ac` copies `ac.json` into `data.js`, and a full build does so too. The estimate counts recorded AC hours by themselves and uses average rates elsewhere. `node tools/upload-balance.cjs` prints the figures the upload page needs to show the same balance.
+The round AC button on Home is red while the AC is on. A push is kept in that browser (`assets/ac.js`), so visitors change nothing. On the owner's phone, a GitHub key that may only edit this repository's files also saves it to `ac.json`; the key stays on the phone. `python3 build.py --ac` copies `ac.json` into `data.js`, and a full build does so too. The estimate counts recorded AC hours by themselves, at a higher rate for the first two hours because the AC is an inverter, and uses average rates elsewhere.
 
 ## Uploading photos
 

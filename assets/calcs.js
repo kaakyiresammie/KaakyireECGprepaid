@@ -1,4 +1,4 @@
-/* The dashboard's calculations, the same as in claude-dashboard/index.html, except that only the website uses the AC on and off times. The upload page on Claude holds a copy of egCover and egSpent. */
+/* The dashboard's calculations, the same as in claude-dashboard/index.html, except that only the website uses the AC on and off times. */
 window.egNum = function (v) {
   if (v == null || v === '') return null;
   if (typeof v === 'object') { if ('number' in v) v = v.number; else if ('value' in v) return window.egNum(v.value); else return null; }
@@ -91,27 +91,35 @@ window.egSessions = function (ac, now = Date.now()) {
     .forEach((s) => { const last = out[out.length - 1]; if (last && s.from <= last.to) last.to = Math.max(last.to, s.to); else out.push(s); });
   return out;
 };
-/* Days with the AC on, and the stretches not covered by the record, between two moments */
+/* Days with the AC on, those of them in the first hours after an on, and the stretches not covered by the record, between two moments */
 window.egCover = function (sessions, from, to) {
-  let on = 0, at = from; const open = [];
+  let on = 0, warm = 0, at = from; const open = [];
   sessions.forEach((s) => {
     on += Math.max(0, Math.min(to, s.to) - Math.max(from, s.from)) / 864e5;
+    warm += Math.max(0, Math.min(to, s.to, s.from + window.egAcWarm * 36e5) - Math.max(from, s.from)) / 864e5;
     const a = Math.max(at, Math.min(to, s.from)), b = Math.min(to, s.to + window.egTrust * 864e5);
     if (b > at) { if (a > at) open.push([at, a]); at = b; }
   });
   if (to > at) open.push([at, to]);
-  return { on, open, known: (to - from) / 864e5 - open.reduce((a, [x, y]) => a + y - x, 0) / 864e5 };
+  return { on, warm, open, known: (to - from) / 864e5 - open.reduce((a, [x, y]) => a + y - x, 0) / 864e5 };
 };
-/* kWh an hour that the AC adds. It starts from 31 Dec 2026 and 1 Jan 2027 (23.6 kWh over 28.65 hours of AC) and learns from each period that the record covers in full. */
+/* The AC is an inverter: it works hard until the room is cool, then slows down. So each on counts egAcStart kWh an hour for the first egAcWarm hours, which is the AC's full power from its label (5.35 kW of cooling at 3.53), and a lower steady rate after that. */
+window.egAcStart = 1.5;
+window.egAcWarm = 2;
+/* The steady rate, kWh an hour. It starts from four AC periods, 31 Dec 2026 to the night of 1 Jan 2027 (21.76 kWh over 31.31 steady hours), and learns from each later period that the record covers in full. */
 window.egAcRate = function (gaps, sessions) {
-  let kwh = 23.6, hours = 28.65;
-  gaps.forEach((g) => { const c = window.egCover(sessions, g.from, g.at); if (!(g.days >= 0.25) || c.open.length || c.on * 24 < 1) return; kwh += Math.max(0, g.kwh - window.egNoAc * g.days); hours += c.on * 24; });
+  let kwh = 21.76, hours = 31.31;
+  gaps.forEach((g) => {
+    const c = window.egCover(sessions, g.from, g.at), steady = (c.on - c.warm) * 24;
+    if (g.from < Date.UTC(2027, 0, 1, 22) || c.open.length || steady < 1) return;
+    kwh += Math.max(0, g.kwh - window.egNoAc * g.days - window.egAcStart * c.warm * 24); hours += steady;
+  });
   return kwh / hours;
 };
 /* Credit used between two moments, from the AC record where there is one and the method's rates elsewhere */
 window.egSpent = function (rate, from, to, sessions, acRate) {
   const c = window.egCover(sessions, from, to);
-  return c.open.reduce((a, [x, y]) => a + window.egUse(rate, x, y), 0) + window.egKwh * (window.egNoAc * c.known + acRate * 24 * c.on);
+  return c.open.reduce((a, [x, y]) => a + window.egUse(rate, x, y), 0) + window.egKwh * (window.egNoAc * c.known + 24 * (window.egAcStart * c.warm + acRate * (c.on - c.warm)));
 };
 /* The meter takes this once a month, when its MONTHLY screen restarts. On 1 Jan 2027 that was after 1:01 AM. */
 window.egService = 10.73;
