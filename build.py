@@ -64,7 +64,7 @@ def plain(value):
 
 def version_of(data):
     """Changes with every change, which makes browsers fetch the new files."""
-    parts = [data.encode()] + [p.read_bytes() for p in sorted((ROOT / "assets").glob("*.*s"))]
+    parts = [data.encode()] + [p.read_bytes() for p in [ROOT / "page.html", *sorted((ROOT / "assets").glob("*.*s"))]]
     return hashlib.sha256(b"".join(parts)).hexdigest()[:8]
 
 
