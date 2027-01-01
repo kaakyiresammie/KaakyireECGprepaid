@@ -2,6 +2,11 @@
 """Builds the public website from an .xlsx export of the tracker spreadsheet.
 
     EG_HASH_KEY=<private key> python3 build.py tracker.xlsx
+    python3 build.py --ac ac.json
+
+The second form changes only the AC times. ac.json is the whole list, oldest
+first: [{"on": "2027-01-01T22:05:00", "off": "2027-01-02T06:00:00"}], with off
+null while the AC is on. The first form keeps the AC times already in data.js.
 
 Writes index.html and data.js. Only the columns listed in COLUMNS are published.
 The meter number and receipt numbers are replaced by keyed hashes. The build
@@ -57,7 +62,42 @@ def plain(value):
     return value
 
 
+def version_of(data):
+    """Changes with every change, which makes browsers fetch the new files."""
+    parts = [data.encode()] + [p.read_bytes() for p in sorted((ROOT / "assets").glob("*.*s"))]
+    return hashlib.sha256(b"".join(parts)).hexdigest()[:8]
+
+
+def as_script(datasets):
+    return "window.EG_DATA = " + json.dumps({"datasets": datasets}, ensure_ascii=False, indent=1) + ";\n"
+
+
+def published():
+    """The datasets in the current data.js."""
+    text = (ROOT / "data.js").read_text(encoding="utf-8")
+    return json.loads(text[text.index("{"):text.rindex(";")])["datasets"]
+
+
+def update_ac(path):
+    rows = []
+    for s in json.loads(pathlib.Path(path).read_text(encoding="utf-8")):
+        on = datetime.datetime.strptime(s["on"][:19], "%Y-%m-%dT%H:%M:%S")
+        off = datetime.datetime.strptime(s["off"][:19], "%Y-%m-%dT%H:%M:%S") if s.get("off") else None
+        if off and off < on:
+            sys.exit(f"The AC goes off before it goes on: {on}")
+        rows.append({"AC on": on.isoformat(), "AC off": off and off.isoformat()})
+    rows.sort(key=lambda r: r["AC on"])
+    data = as_script({**published(), "ac": rows})
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    old = re.search(r"data\.js\?v=(\w+)", html).group(1)
+    (ROOT / "data.js").write_text(data, encoding="utf-8")
+    (ROOT / "index.html").write_text(html.replace("?v=" + old, "?v=" + version_of(data)), encoding="utf-8")
+    print(f"Updated with {len(rows)} AC times.")
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--ac":
+        return update_ac(sys.argv[2])
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     key = os.environ.get("EG_HASH_KEY")
@@ -95,10 +135,11 @@ def main():
             sys.exit(f"{tab} {cells} gave no rows")
         datasets[name] = rows
 
+    datasets["ac"] = published().get("ac", [])
+
     now = datetime.datetime.now(datetime.timezone.utc)  # Ghana is on UTC
-    data = "window.EG_DATA = " + json.dumps({"datasets": datasets}, ensure_ascii=False, indent=1) + ";\n"
-    parts = [data.encode()] + [p.read_bytes() for p in sorted((ROOT / "assets").glob("*.*s"))]
-    version = hashlib.sha256(b"".join(parts)).hexdigest()[:8]  # makes browsers fetch changed files
+    data = as_script(datasets)
+    version = version_of(data)
 
     html = (ROOT / "page.html").read_text(encoding="utf-8")
     fill = {"meter": hashed(profile["Meter ID / number"]), "updated": f"{now:%-d %b %Y, %-I:%M %p}", "version": version}
