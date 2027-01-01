@@ -84,7 +84,9 @@
     <div id="ac-edit" hidden><div id="ac-list"></div><button type="button" id="ac-add">Add a missed time</button>
       <form id="ac-form" hidden novalidate><label>On at (Ghana time)<input type="datetime-local" id="ac-from"></label><label>Off at (empty if still on)<input type="datetime-local" id="ac-to"></label>
         <div><button type="submit">Save</button><button type="button" id="ac-cancel">Cancel</button><button type="button" id="ac-del">Delete</button></div></form>
-      <p>AC times are kept on this phone.</p></div>
+      <p id="key-state"></p>
+      <form id="key-form"><label>GitHub key<input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div><button type="submit">Save key</button></div></form>
+      <p id="key-note" role="status"></p><button type="button" id="key-drop" hidden>Remove the key</button></div>
   </div>
   <div class="main-row">
   <details class="sect card" id="sect-balance" open>

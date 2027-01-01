@@ -2,11 +2,10 @@
 """Builds the public website from an .xlsx export of the tracker spreadsheet.
 
     EG_HASH_KEY=<private key> python3 build.py tracker.xlsx
-    python3 build.py --ac ac.json
+    python3 build.py --ac
 
-The second form changes only the AC times. ac.json is the whole list, oldest
-first: [{"on": "2027-01-01T22:05:00", "off": "2027-01-02T06:00:00"}], with off
-null while the AC is on. The first form keeps the AC times already in data.js.
+Both put the AC times from ac.json, which the owner's phone saves, into data.js.
+The second form changes nothing else and needs no spreadsheet.
 
 Writes index.html and data.js. Only the columns listed in COLUMNS are published.
 The meter number and receipt numbers are replaced by keyed hashes. The build
@@ -78,15 +77,22 @@ def published():
     return json.loads(text[text.index("{"):text.rindex(";")])["datasets"]
 
 
-def update_ac(path):
-    rows = []
-    for s in json.loads(pathlib.Path(path).read_text(encoding="utf-8")):
+def ac_times():
+    """The AC times in ac.json: [{"on", "off", "gone", "at"}], off null while the AC is on, gone if deleted."""
+    path, rows = ROOT / "ac.json", []
+    for s in json.loads(path.read_text(encoding="utf-8")) if path.exists() else []:
+        if s.get("gone"):
+            continue
         on = datetime.datetime.strptime(s["on"][:19], "%Y-%m-%dT%H:%M:%S")
         off = datetime.datetime.strptime(s["off"][:19], "%Y-%m-%dT%H:%M:%S") if s.get("off") else None
         if off and off < on:
             sys.exit(f"The AC goes off before it goes on: {on}")
         rows.append({"AC on": on.isoformat(), "AC off": off and off.isoformat()})
-    rows.sort(key=lambda r: r["AC on"])
+    return sorted(rows, key=lambda r: r["AC on"])
+
+
+def update_ac():
+    rows = ac_times()
     data = as_script({**published(), "ac": rows})
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     old = re.search(r"data\.js\?v=(\w+)", html).group(1)
@@ -96,8 +102,8 @@ def update_ac(path):
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "--ac":
-        return update_ac(sys.argv[2])
+    if sys.argv[1:] == ["--ac"]:
+        return update_ac()
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     key = os.environ.get("EG_HASH_KEY")
@@ -135,7 +141,7 @@ def main():
             sys.exit(f"{tab} {cells} gave no rows")
         datasets[name] = rows
 
-    datasets["ac"] = published().get("ac", [])
+    datasets["ac"] = ac_times()
 
     now = datetime.datetime.now(datetime.timezone.utc)  # Ghana is on UTC
     data = as_script(datasets)

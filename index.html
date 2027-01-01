@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" href="assets/kaakyire-180.png">
 <meta name="apple-mobile-web-app-title" content="KaakyireECG">
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<script src="assets/theme.js?v=b1ec4fcd"></script>
-<script src="assets/splash.js?v=b1ec4fcd"></script>
-<link rel="stylesheet" href="assets/site.css?v=b1ec4fcd">
-<link rel="stylesheet" href="assets/splash.css?v=b1ec4fcd">
+<script src="assets/theme.js?v=2d516a46"></script>
+<script src="assets/splash.js?v=2d516a46"></script>
+<link rel="stylesheet" href="assets/site.css?v=2d516a46">
+<link rel="stylesheet" href="assets/splash.css?v=2d516a46">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -84,7 +84,9 @@
     <div id="ac-edit" hidden><div id="ac-list"></div><button type="button" id="ac-add">Add a missed time</button>
       <form id="ac-form" hidden novalidate><label>On at (Ghana time)<input type="datetime-local" id="ac-from"></label><label>Off at (empty if still on)<input type="datetime-local" id="ac-to"></label>
         <div><button type="submit">Save</button><button type="button" id="ac-cancel">Cancel</button><button type="button" id="ac-del">Delete</button></div></form>
-      <p>AC times are kept on this phone.</p></div>
+      <p id="key-state"></p>
+      <form id="key-form"><label>GitHub key<input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div><button type="submit">Save key</button></div></form>
+      <p id="key-note" role="status"></p><button type="button" id="key-drop" hidden>Remove the key</button></div>
   </div>
   <div class="main-row">
   <details class="sect card" id="sect-balance" open>
@@ -281,11 +283,11 @@
 </nav>
 
 <script src="assets/d3.min.js"></script>
-<script src="data.js?v=b1ec4fcd"></script>
-<script src="assets/ac.js?v=b1ec4fcd"></script>
-<script src="assets/dash.js?v=b1ec4fcd"></script>
-<script src="assets/calcs.js?v=b1ec4fcd"></script>
-<script src="assets/app.js?v=b1ec4fcd"></script>
-<script src="assets/fresh.js?v=b1ec4fcd"></script>
+<script src="data.js?v=2d516a46"></script>
+<script src="assets/ac.js?v=2d516a46"></script>
+<script src="assets/dash.js?v=2d516a46"></script>
+<script src="assets/calcs.js?v=2d516a46"></script>
+<script src="assets/app.js?v=2d516a46"></script>
+<script src="assets/fresh.js?v=2d516a46"></script>
 </body>
 </html>
