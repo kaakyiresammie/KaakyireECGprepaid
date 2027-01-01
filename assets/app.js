@@ -38,11 +38,11 @@
   /* Live balance */
   const start = live.Credit + live['Top-ups since'], readAt = live['Read at (ms, Ghana time)'], rate = live['Estimate GHS per day'];
   const daysOn = (now) => Math.max(0, now - readAt) / DAY;
-  const left = (r, now) => start - r * daysOn(now);
+  const left = (r, now) => start - r * daysOn(now), estimate = (now) => start - window.egGone(live, now), reaches = (v, added = 0) => window.egWhen(live, start + added - v);
   const set = (id, text) => { $(id).textContent = text; };
   function tick() {
     const now = Date.now(), s = Math.floor(daysOn(now) * 86400), d = Math.floor(s / 86400);
-    const balance = rate > 0 ? left(rate, now) : null;
+    const balance = rate > 0 ? estimate(now) : null;
     const margin = live['One-day margin (GHS)'] == null ? null : Math.max(live['Smallest margin (GHS)'], live['One-day margin (GHS)'] * Math.sqrt(daysOn(now)));
     const money = (v) => v == null ? '—' : f2(Math.max(0, v));
     const edge = (sign) => balance == null || margin == null ? null : Math.min(balance + sign * margin, start);
@@ -61,12 +61,13 @@
     box.children[0].hidden = !parts[0][0];
   }
   /* Forecast cards: days left, run-out date, then the date of each warning level */
-  const goneAt = rate > 0 ? readAt + start / rate * DAY : null, zeroAt = goneAt;
+  const goneAt = reaches(0), zeroAt = goneAt;
+  levels.forEach((l) => { if (!l.reached) l.t = reaches(l.value) ?? l.t; });
   const tile = (page, label, v, unit, tag, c) => { const t = el('a.tile', el('span.k', label), el('span.v', v, unit ? el('small', unit) : null), tag ? el('span', tag) : null); t.href = '#' + page; return colour(t, c); };
   const daysLeft = document.createTextNode('—'), daysUnit = document.createTextNode(' days'), levelDates = levels.map(() => document.createTextNode('—'));
   function forecast(balance) {
     if (balance == null) return;
-    const days = Math.round(Math.max(0, balance / rate)); daysLeft.data = days; daysUnit.data = days === 1 ? ' day' : ' days';
+    const days = Math.round(Math.max(0, (goneAt - Date.now()) / DAY)); daysLeft.data = days; daysUnit.data = days === 1 ? ' day' : ' days';
     levels.forEach((l, i) => { levelDates[i].data = l.reached ? 'Now' : balance <= l.value ? 'Likely now' : dash(l.t, day); });
   }
   /* Four levels of credit, each with its own colour: over 50, then 50, 40 and 20 or less. The last two are the warning levels in the tracker. */
@@ -85,7 +86,7 @@
     box.dataset.text = text; box.className = 'status ' + cls;
     box.children[0].textContent = pill; box.children[1].textContent = text;
   }
-  set('live-rate', dash(rate, f2)); set('live-method', (live.Method || '—').replace(/^./, (c) => c.toLowerCase()));
+  set('live-rate', dash(rate, f2)); set('live-day', dash(live['Day GHS per day'] / 24, f2)); set('live-night', dash(live['Night GHS per day'] / 24, f2)); set('live-method', (live.Method || '—').replace(/^./, (c) => c.toLowerCase()));
   const acc = rows('accuracy')[0];
   if (acc) { set('acc-in', acc['Inside range']); set('acc-n', acc.Checks); set('acc-avg', f2(acc['Average miss (GHS)'])); }
   set('last-credit', f2(live.Credit)); set('last-when', when(readAt)); set('last-status', '(' + last.status + ')');
@@ -93,9 +94,9 @@
   set('last-note', last.source === 'Upload' ? 'The last photo carried no time, so its upload time is used. It was taken at or before then.' : '');
   tick(); setInterval(tick, 1000);
 
-  /* When credit runs out: balance = start - rate x days, give or take the one-day margin x the square root of the days */
+  /* When credit runs out, give or take the one-day margin x the square root of the days */
   const spread = live['One-day margin (GHS)'];
-  const out = (sign) => { const m = sign * spread, root = (m + Math.sqrt(m * m + 4 * rate * start)) / (2 * rate); return day(readAt + root * root * DAY); };
+  const out = (sign) => { const t = window.egWhen(live, start, -sign * spread); return t ? day(t) : '—'; };
   $('forecast').append(
     tile('topups', 'Days left', daysLeft, daysUnit, '3-day average', 'var(--blue)'),
     tile('topups', 'Runs out', dash(goneAt, day), '', rate > 0 && spread ? out(-1) + ' to ' + out(1) : '', 'var(--blue)'),
@@ -307,7 +308,7 @@
     svg.append('path').attr('d', line(path)).attr('fill', 'none').style('stroke', 'var(--blue)').attr('stroke-width', 2.5).attr('stroke-linejoin', 'round');
     if (ahead && zeroAt > last.t) {
       svg.append('path').attr('d', line([{ t: last.t, v: last.credit }, { t: zeroAt, v: 0 }])).attr('fill', 'none').style('stroke', 'var(--blue)').attr('stroke-width', 2.5).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
-      const v = left(rate, now);
+      const v = estimate(now);
       if (v > 0) svg.append('circle').attr('cx', x(now)).attr('cy', y(v)).attr('r', 7).style('fill', 'var(--blue)').style('stroke', 'var(--card)').attr('stroke-width', 3);
     }
     const dots = svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (p) => x(p.t)).attr('cy', (p) => y(p.v)).attr('r', ahead ? 0 : 4).style('fill', 'var(--blue)').style('stroke', 'var(--card)').attr('stroke-width', 2);
@@ -381,13 +382,13 @@
     plan();
   }
   function plan() {
-    const p = PLANS[mode], v = Number($('amount').value), now = Date.now(), balance = Math.max(0, left(rate, now));
+    const p = PLANS[mode], v = Number($('amount').value), now = Date.now(), balance = Math.max(0, estimate(now));
     [...$('amounts').children].forEach((b, i) => b.setAttribute('aria-pressed', p.picks[i] === v));
     if (!(v > 0 && v <= p.max)) return $('plan').replaceChildren(line('Check the number', p.bad));
     if (mode === 'amount') return $('plan').replaceChildren(
-      line('Balance after', 'GH₵' + f2(balance + v)), line('Adds about', f1(v / rate) + ' days'), line('Units, about', f1(v / cost) + ' kWh'),
-      line('Reaches GH₵' + f0(amber.value) + ' about', balance + v > amber.value ? fullDate(now + (balance + v - amber.value) / rate * DAY) : 'Already below'), line('Runs out about', fullDate(now + (balance + v) / rate * DAY)));
-    const need = v * rate, keep = Math.max(0, need + amber.value - balance);
+      line('Balance after', 'GH₵' + f2(balance + v)), line('Adds about', f1((reaches(0, v) - Math.max(now, goneAt)) / DAY) + ' days'), line('Units, about', f1(v / cost) + ' kWh'),
+      line('Reaches GH₵' + f0(amber.value) + ' about', balance + v > amber.value ? fullDate(reaches(amber.value, v)) : 'Already below'), line('Runs out about', fullDate(reaches(0, v))));
+    const need = window.egGone(live, now + v * DAY) - window.egGone(live, now), keep = Math.max(0, need + amber.value - balance);
     $('plan').replaceChildren(
       line('Credit needed, about', 'GH₵' + f2(need)), line('Balance now', 'GH₵' + f2(balance)),
       line('Top up at least', need > balance ? 'GH₵' + f0(Math.ceil(need - balance)) : 'Nothing yet'), line('To stay above GH₵' + f0(amber.value), keep ? 'GH₵' + f0(Math.ceil(keep)) : 'Nothing yet'),
