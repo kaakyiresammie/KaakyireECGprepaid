@@ -32,7 +32,7 @@
   const kpi = { ...rows('kpis')[0], ...rows('kpis2')[0] }, live = rows('live')[0], latest = rows('latest')[0], last = readings[readings.length - 1];
   const levels = rows('warnings').map((w) => ({ name: w.Level.replace(/^Amber/, 'Orange'), value: num(w['Credit threshold (GHS)']), t: at(w['Est. date reached']), reached: w['Status now'] === 'Reached' }))
     .sort((a, b) => b.value - a.value);
-  const amber = levels[0], red = levels[levels.length - 1], zeroAt = at(kpi['Est. next top-up']);
+  const amber = levels[0], red = levels[levels.length - 1];
   const topups = rows('purchases').map((p) => ({ t: at(p['Purchase date & time']), paid: num(p['Amount paid (GHS)']), after: num(p['Credit after (GHS)']), units: num(p['Units (kWh)']), ref: p['Receipt ref'], status: p.Status })).reverse();
 
   /* Live balance */
@@ -61,7 +61,7 @@
     box.children[0].hidden = !parts[0][0];
   }
   /* Forecast cards: days left, run-out date, then the date of each warning level */
-  const goneAt = rate > 0 ? readAt + start / rate * DAY : null;
+  const goneAt = rate > 0 ? readAt + start / rate * DAY : null, zeroAt = goneAt;
   const tile = (page, label, v, unit, tag, c) => { const t = el('a.tile', el('span.k', label), el('span.v', v, unit ? el('small', unit) : null), tag ? el('span', tag) : null); t.href = '#' + page; return colour(t, c); };
   const daysLeft = document.createTextNode('—'), daysUnit = document.createTextNode(' days'), levelDates = levels.map(() => document.createTextNode('—'));
   function forecast(balance) {
@@ -97,7 +97,7 @@
   const spread = live['One-day margin (GHS)'];
   const out = (sign) => { const m = sign * spread, root = (m + Math.sqrt(m * m + 4 * rate * start)) / (2 * rate); return day(readAt + root * root * DAY); };
   $('forecast').append(
-    tile('topups', 'Days left', daysLeft, daysUnit, 'On average use', 'var(--blue)'),
+    tile('topups', 'Days left', daysLeft, daysUnit, '3-day average', 'var(--blue)'),
     tile('topups', 'Runs out', dash(goneAt, day), '', rate > 0 && spread ? out(-1) + ' to ' + out(1) : '', 'var(--blue)'),
     ...levels.map((l, i) => tile('topups', 'At GH₵' + f0(l.value), levelDates[i], '', l === red ? 'Top up now' : 'Top up soon', l === red ? 'var(--bad)' : 'var(--soon)')));
   set('peek-days', 'Until ' + dash(goneAt, day));
@@ -126,8 +126,8 @@
   const week = used(last.t - 7 * DAY, last.t), before = last.t - 14 * DAY >= meter[0].t ? used(last.t - 14 * DAY, last.t - 7 * DAY) : null;
   const change = before > 0 ? Math.round((week / before - 1) * 100) : null;
   $('stats').append(
-    tile('usage', 'Average cost', 'GH₵' + f2(num(kpi['Credit used per day (GHS)'])), ' / day', 'Derived', 'var(--blue)'),
-    tile('usage', 'Average use', f2(perDay), ' kWh / day', 'Derived', 'var(--blue)'),
+    tile('usage', 'Average cost', 'GH₵' + f2(num(kpi['Credit used per day (GHS)'])), ' / day', 'Since 5 Dec · Derived', 'var(--blue)'),
+    tile('usage', 'Average use', f2(perDay), ' kWh / day', 'Since 5 Dec · Derived', 'var(--blue)'),
     tile('usage', 'Cost per unit', 'GH₵' + f2(num(kpi['Avg cost per kWh (GHS)'])), ' / kWh', 'Derived', 'var(--blue)'),
     tile('usage', 'Last 7 days', f1(week), ' kWh', 'Estimated' + (change == null ? '' : ' · ' + (change > 0 ? '▲ ' : change < 0 ? '▼ ' : '') + Math.abs(change) + '% on week before'), 'var(--blue)'),
     tile('usage', monthName + ' so far', monthUsed < 10 ? f1(monthUsed) : f0(monthUsed), ' kWh', last.monthOwn == null ? 'Estimated' : latest.Status, 'var(--blue)'),
@@ -340,7 +340,7 @@
   const baseOf = (select) => { const n = +$(select).value, from = last.t - n * DAY; return n ? readings.findLastIndex((r) => r.t <= from) : 0; };
   const drawChart = () => unit === 'credit' ? creditChart('usage-chart') : unit === 'kwh'
     ? useChart('usage-chart', 'kwhDay', 'kWh', 'var(--bar)', readings[baseOf('period')].t) : useChart('usage-chart', 'ghsDay', 'GH₵', 'var(--bar)', readings[baseOf('period')].t);
-  const NOTES = { ghs: 'Each bar is as wide as the time it covers. A gap means the photo times are unknown. ', kwh: 'Each bar is as wide as the time it covers. A gap means the photo times are unknown. ', credit: 'All readings since 5 Dec. The dashed line is the estimate on average use. ' };
+  const NOTES = { ghs: 'Each bar is as wide as the time it covers. A gap means the photo times are unknown. ', kwh: 'Each bar is as wide as the time it covers. A gap means the photo times are unknown. ', credit: 'All readings since 5 Dec. The dashed line is the estimate at the 3-day average. ' };
   function more(id, open, total, few) { const b = $(id); b.hidden = total <= few; b.textContent = open ? 'Show fewer' : 'Show all ' + total; }
   function history() {
     const i = baseOf('period'), b = readings[i], list = readings.slice(i + 1), days = (last.t - b.t) / DAY;
@@ -366,7 +366,7 @@
 
   const line = (label, ...value) => el('div', el('dt', label), el('dd', ...value));
 
-  /* Top-up planner, at the average use and cost so far: what an amount gives, or what a number of days needs */
+  /* Top-up planner, at the average use of the last 3 days and the cost so far: what an amount gives, or what a number of days needs */
   const cost = num(kpi['Avg cost per kWh (GHS)']), fullDate = d3.utcFormat('%-d %b %Y');
   const PLANS = {
     amount: { picks: [20, 50, 100, 200, 300, 500], label: 'Other amount, GH₵', name: (v) => 'GH₵' + v, max: 10000, start: 200, bad: 'Enter GH₵1 to GH₵10,000' },

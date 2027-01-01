@@ -94,7 +94,7 @@
       </div>
     </div>
     <div class="eg-tiles" id="tiles">
-      <div class="eg-tile" style="--eg-accent:#e08a1e"><div class="lab">Days left (est.)</div><div class="val" data-draw="t-days" data-source="kpis" data-field="Days of credit left" data-row="0">—</div><div class="tag">Estimated, on average use</div></div>
+      <div class="eg-tile" style="--eg-accent:#e08a1e"><div class="lab">Days left (est.)</div><div class="val" data-draw="t-days" data-source="live" data-field="Days left at reading" data-row="0">—</div><div class="tag">Estimated at last reading, 3-day average</div></div>
       <div class="eg-tile" style="--eg-accent:#c2410c"><div class="lab">GH₵ used / day</div><div class="val" data-draw="t-ghsday" data-source="kpis" data-field="Credit used per day (GHS)" data-row="0">—</div><div class="tag">Derived, average since 5 Dec</div></div>
       <div class="eg-tile" style="--eg-accent:#7c3aed"><div class="lab">kWh used / day</div><div class="val" data-draw="t-kwhday" data-source="kpis" data-field="Avg daily use (kWh)" data-row="0">—</div><div class="tag">Derived, average since 5 Dec</div></div>
       <div class="eg-tile" style="--eg-accent:#0f4c81"><div class="lab">TOTAL meter (kWh)</div><div class="val" data-draw="t-total" data-source="kpis" data-field="TOTAL register (kWh)" data-row="0">—</div><div class="tag"><span data-draw="s-total" data-source="latest" data-field="Status" data-row="0">—</span></div></div>
@@ -105,7 +105,7 @@
     <div class="eg-card" id="home-levels">
       <h2>Top-up warnings</h2>
       <div data-draw="levels-home" data-source="warnings"></div>
-      <p class="eg-small">On average use, credit runs out about <span data-draw="p-avg" data-source="kpis2" data-field="Est. next top-up" data-row="0">—</span>. At the pace of the latest period (GH₵<span data-draw="p-rate" data-source="pace" data-field="GHS per day" data-row="0">—</span> per day), it reaches the red level about <span data-draw="p-red" data-source="pace" data-field="Red date" data-row="0">—</span> and runs out about <span data-draw="p-zero" data-source="pace" data-field="Zero date" data-row="0">—</span>. All Estimated.</p>
+      <p class="eg-small">At the average of the last 3 days, credit runs out about <span data-draw="p-avg" data-source="live" data-field="Zero date" data-row="0">—</span>. At the pace of the latest period (GH₵<span data-draw="p-rate" data-source="pace" data-field="GHS per day" data-row="0">—</span> per day), it reaches the red level about <span data-draw="p-red" data-source="pace" data-field="Red date" data-row="0">—</span> and runs out about <span data-draw="p-zero" data-source="pace" data-field="Zero date" data-row="0">—</span>. All Estimated.</p>
     </div>
     <div class="eg-card" id="home-extremes">
       <h2>Highest and lowest use</h2>
@@ -185,7 +185,7 @@
     </div>
     <div class="eg-card" id="methods-card">
       <h2>Ways of estimating, compared</h2>
-      <p class="note">Average miss in GH₵, retested with every new reading. The estimate changes method only when another one misses by at least 10% less, both over all checks and over the latest 8.</p>
+      <p class="note">Average miss in GH₵, retested with every new reading. The estimate uses the average of the last 3 days, so it follows changes in use.</p>
       <div class="eg-tablewrap">
         <table class="eg-table" style="--eg-head:#7c3aed" data-source="methods" data-row-key="Method">
           <thead><tr>
@@ -289,9 +289,14 @@ window.egRates = function (gaps) {
   const avg = (g) => { const d = g.reduce((a, q) => a + q.days, 0); return d > 0 ? g.reduce((a, q) => a + q.used, 0) / d : null; };
   const long = gaps.filter((g) => g.days >= 0.25);
   if (!long.length) return null;
+  /* The last n days up to the newest reading. A gap that began earlier counts only for its part inside them. */
+  const recent = (n) => {
+    const from = gaps[gaps.length - 1].at - n * 864e5;
+    return avg(gaps.filter((g) => g.days > 0 && g.at > from).map((g) => { const days = Math.min(g.days, (g.at - from) / 864e5); return { days, used: g.used * days / g.days }; }));
+  };
   const per = long.map((g) => g.used / g.days).sort((a, b) => a - b), k = per.length >> 1;
   const all = avg(gaps), last = avg(long.slice(-1));
-  return { 'Average since 5 Dec': all, 'Latest period only': last, 'Last 3 periods': avg(long.slice(-3)), 'Last 7 periods': avg(long.slice(-7)), 'Middle (median) period': per.length % 2 ? per[k] : (per[k - 1] + per[k]) / 2, 'Half average, half latest': (all + last) / 2 };
+  return { 'Average of the last 3 days': recent(3), 'Average of the last 7 days': recent(7), 'Average of the last 14 days': recent(14), 'Average since 5 Dec': all, 'Latest period only': last, 'Middle (median) period': per.length % 2 ? per[k] : (per[k - 1] + per[k]) / 2, 'Half average, half latest': (all + last) / 2 };
 };
 </script>
 
@@ -338,7 +343,7 @@ dash.calc('latest', {
 
 dash.calc('methods', {
   title: 'Estimating methods compared',
-  description: 'Replays every reading at least 6 hours after the one before it. Each method predicts the credit used from earlier readings only, and the miss is the difference from what the meter showed. The average is used unless another method misses by at least 10% less over all checks and over the latest 8 (needs 10 checks).',
+  description: 'Replays every reading at least 6 hours after the one before it. Each method predicts the credit used from earlier readings only, and the miss is the difference from what the meter showed. The average of the last 3 days is used, by the owner\'s choice, so that the estimate follows changes in use. The others are shown for comparison.',
   inputs: ['readings'],
   fn: (readings) => {
     const gaps = window.egGaps(readings), now = window.egRates(gaps);
@@ -347,10 +352,7 @@ dash.calc('methods', {
     gaps.forEach((g, i) => { const rates = g.days >= 0.25 && window.egRates(gaps.slice(0, i)); if (rates) Object.keys(rates).forEach((m) => (misses[m] ??= []).push(Math.abs(g.used - rates[m] * g.days))); });
     const mean = (a) => a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
     const rows = Object.keys(now).map((m) => ({ Method: m, 'Average miss, all (GHS)': mean(misses[m]), 'Average miss, latest 8 (GHS)': mean((misses[m] || []).slice(-8)), 'GHS per day now': now[m], Checks: (misses[m] || []).length }));
-    const base = rows[0], A = 'Average miss, all (GHS)', L = 'Average miss, latest 8 (GHS)';
-    const better = base.Checks >= 10 ? rows.slice(1).filter((r) => r[A] <= 0.9 * base[A] && r[L] <= 0.9 * base[L]).sort((a, b) => a[A] - b[A]) : [];
-    const pick = better[0] || base;
-    return rows.map((r) => ({ ...r, 'In use': r === pick ? 'Yes' : '' }));
+    return rows.map((r) => ({ ...r, 'In use': r === rows[0] ? 'Yes' : '' }));
   }
 });
 
@@ -395,7 +397,8 @@ dash.calc('live', {
     const at = ms(r['Reading date & time']);
     const added = purchases.filter((p) => ms(p['Purchase date & time']) > at).reduce((a, p) => a + (n(p['Write card amount (GHS)']) || 0), 0);
     const use = methods.find((m) => m['In use'] === 'Yes'), acc = accuracy[0];
-    return [{ Credit: n(r['Credit of record (GHS)']), 'Read at (ms, Ghana time)': at, 'Top-ups since': added, 'Estimate GHS per day': use ? use['GHS per day now'] : null, Method: use ? use.Method : null, 'One-day margin (GHS)': acc ? acc['One-day margin (GHS)'] : null, 'Smallest margin (GHS)': acc ? acc['Smallest margin (GHS)'] : null, 'Latest GHS per day': n(r['Credit used per 24h (GHS)']), 'Time source': s(r['Time source']) }];
+    const perDay = use ? use['GHS per day now'] : null, left = perDay > 0 ? (n(r['Credit of record (GHS)']) + added) / perDay : null;
+    return [{ 'Days left at reading': left, 'Zero date': left == null ? null : new Date(at + left * 864e5).toISOString().slice(0, 19), Credit: n(r['Credit of record (GHS)']), 'Read at (ms, Ghana time)': at, 'Top-ups since': added, 'Estimate GHS per day': use ? use['GHS per day now'] : null, Method: use ? use.Method : null, 'One-day margin (GHS)': acc ? acc['One-day margin (GHS)'] : null, 'Smallest margin (GHS)': acc ? acc['Smallest margin (GHS)'] : null, 'Latest GHS per day': n(r['Credit used per 24h (GHS)']), 'Time source': s(r['Time source']) }];
   }
 });
 
@@ -487,7 +490,7 @@ dash.onData(() => {
   b.classList.toggle('is-red', !!r && r.Status === 'RED');
 });
 
-dash.draw('t-days', (el) => setText(el, 'kpis', 'Days of credit left', numF(fmt1)));
+dash.draw('t-days', (el) => setText(el, 'live', 'Days left at reading', numF(fmt1)));
 dash.draw('t-ghsday', (el) => setText(el, 'kpis', 'Credit used per day (GHS)', numF(fmt2)));
 dash.draw('t-kwhday', (el) => setText(el, 'kpis', 'Avg daily use (kWh)', numF(fmt2)));
 dash.draw('t-total', (el) => setText(el, 'kpis', 'TOTAL register (kWh)', numF(fmt1)));
@@ -526,7 +529,7 @@ dash.draw('live-src', (el) => { const r = row0('live'); el.textContent = !r ? '�
 dash.draw('t-rate', (el) => setText(el, 'kpis2', 'Avg cost per kWh (GHS)', numF(fmt2)));
 dash.draw('t-spend', (el) => setText(el, 'kpis', 'December spend (GHS)', numF(fmt2)));
 dash.draw('t-month', (el) => setText(el, 'latest', 'Month kWh', numF(d3.format(',.0f'))));
-dash.draw('p-avg', (el) => setText(el, 'kpis2', 'Est. next top-up', dtF));
+dash.draw('p-avg', (el) => setText(el, 'live', 'Zero date', dtF));
 dash.draw('p-rate', (el) => setText(el, 'pace', 'GHS per day', numF(fmt2)));
 dash.draw('p-red', (el) => setText(el, 'pace', 'Red date', dtF));
 dash.draw('p-zero', (el) => setText(el, 'pace', 'Zero date', dtF));

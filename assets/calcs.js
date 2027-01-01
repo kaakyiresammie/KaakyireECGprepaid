@@ -35,9 +35,14 @@ window.egRates = function (gaps) {
   const avg = (g) => { const d = g.reduce((a, q) => a + q.days, 0); return d > 0 ? g.reduce((a, q) => a + q.used, 0) / d : null; };
   const long = gaps.filter((g) => g.days >= 0.25);
   if (!long.length) return null;
+  /* The last n days up to the newest reading. A gap that began earlier counts only for its part inside them. */
+  const recent = (n) => {
+    const from = gaps[gaps.length - 1].at - n * 864e5;
+    return avg(gaps.filter((g) => g.days > 0 && g.at > from).map((g) => { const days = Math.min(g.days, (g.at - from) / 864e5); return { days, used: g.used * days / g.days }; }));
+  };
   const per = long.map((g) => g.used / g.days).sort((a, b) => a - b), k = per.length >> 1;
   const all = avg(gaps), last = avg(long.slice(-1));
-  return { 'Average since 5 Dec': all, 'Latest period only': last, 'Last 3 periods': avg(long.slice(-3)), 'Last 7 periods': avg(long.slice(-7)), 'Middle (median) period': per.length % 2 ? per[k] : (per[k - 1] + per[k]) / 2, 'Half average, half latest': (all + last) / 2 };
+  return { 'Average of the last 3 days': recent(3), 'Average of the last 7 days': recent(7), 'Average of the last 14 days': recent(14), 'Average since 5 Dec': all, 'Latest period only': last, 'Middle (median) period': per.length % 2 ? per[k] : (per[k - 1] + per[k]) / 2, 'Half average, half latest': (all + last) / 2 };
 };
 
 dash.calc('topup', {
@@ -74,7 +79,7 @@ dash.calc('latest', {
 
 dash.calc('methods', {
   title: 'Estimating methods compared',
-  description: 'Replays every reading at least 6 hours after the one before it. Each method predicts the credit used from earlier readings only, and the miss is the difference from what the meter showed. The average is used unless another method misses by at least 10% less over all checks and over the latest 8 (needs 10 checks).',
+  description: 'Replays every reading at least 6 hours after the one before it. Each method predicts the credit used from earlier readings only, and the miss is the difference from what the meter showed. The average of the last 3 days is used, by the owner\'s choice, so that the estimate follows changes in use. The others are shown for comparison.',
   inputs: ['readings'],
   fn: (readings) => {
     const gaps = window.egGaps(readings), now = window.egRates(gaps);
@@ -83,10 +88,7 @@ dash.calc('methods', {
     gaps.forEach((g, i) => { const rates = g.days >= 0.25 && window.egRates(gaps.slice(0, i)); if (rates) Object.keys(rates).forEach((m) => (misses[m] ??= []).push(Math.abs(g.used - rates[m] * g.days))); });
     const mean = (a) => a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
     const rows = Object.keys(now).map((m) => ({ Method: m, 'Average miss, all (GHS)': mean(misses[m]), 'Average miss, latest 8 (GHS)': mean((misses[m] || []).slice(-8)), 'GHS per day now': now[m], Checks: (misses[m] || []).length }));
-    const base = rows[0], A = 'Average miss, all (GHS)', L = 'Average miss, latest 8 (GHS)';
-    const better = base.Checks >= 10 ? rows.slice(1).filter((r) => r[A] <= 0.9 * base[A] && r[L] <= 0.9 * base[L]).sort((a, b) => a[A] - b[A]) : [];
-    const pick = better[0] || base;
-    return rows.map((r) => ({ ...r, 'In use': r === pick ? 'Yes' : '' }));
+    return rows.map((r) => ({ ...r, 'In use': r === rows[0] ? 'Yes' : '' }));
   }
 });
 
@@ -131,7 +133,8 @@ dash.calc('live', {
     const at = ms(r['Reading date & time']);
     const added = purchases.filter((p) => ms(p['Purchase date & time']) > at).reduce((a, p) => a + (n(p['Write card amount (GHS)']) || 0), 0);
     const use = methods.find((m) => m['In use'] === 'Yes'), acc = accuracy[0];
-    return [{ Credit: n(r['Credit of record (GHS)']), 'Read at (ms, Ghana time)': at, 'Top-ups since': added, 'Estimate GHS per day': use ? use['GHS per day now'] : null, Method: use ? use.Method : null, 'One-day margin (GHS)': acc ? acc['One-day margin (GHS)'] : null, 'Smallest margin (GHS)': acc ? acc['Smallest margin (GHS)'] : null, 'Latest GHS per day': n(r['Credit used per 24h (GHS)']), 'Time source': s(r['Time source']) }];
+    const perDay = use ? use['GHS per day now'] : null, left = perDay > 0 ? (n(r['Credit of record (GHS)']) + added) / perDay : null;
+    return [{ 'Days left at reading': left, 'Zero date': left == null ? null : new Date(at + left * 864e5).toISOString().slice(0, 19), Credit: n(r['Credit of record (GHS)']), 'Read at (ms, Ghana time)': at, 'Top-ups since': added, 'Estimate GHS per day': use ? use['GHS per day now'] : null, Method: use ? use.Method : null, 'One-day margin (GHS)': acc ? acc['One-day margin (GHS)'] : null, 'Smallest margin (GHS)': acc ? acc['Smallest margin (GHS)'] : null, 'Latest GHS per day': n(r['Credit used per 24h (GHS)']), 'Time source': s(r['Time source']) }];
   }
 });
 
