@@ -216,6 +216,23 @@ dash.calc('extremes', {
   }
 });
 
+/* Use at or above this many kWh per 24 hours is abnormal: about three times egNoAc, what the home used on 9 to 10 Dec, when the owner said the AC was off. */
+window.egHigh = 10;
+window.egNoAc = 3.34;
+dash.calc('abnormal', {
+  title: 'Normal and abnormal use',
+  description: 'Sorts each period between readings by its kWh per 24 hours. Periods under 6 hours are left out. The cause of each abnormal period comes from the tracker\'s exceptions. Costs leave out the monthly service charge.',
+  inputs: ['readings', 'causes'],
+  fn: (readings, causes) => {
+    const ms = (v) => Date.parse(String(v).slice(0, 19) + 'Z'), ends = new Map(), why = new Map(causes.map((c) => [ms(c['High-use reading']), c['High-use cause']]));
+    readings.forEach((r) => ends.set(ms(r['Reading date & time']), { total: window.egNum(r['TOTAL (kWh)']), sure: r.Status === 'Confirmed' }));
+    return window.egGaps(readings).filter((g) => g.days >= 0.25).map((g) => {
+      const a = ends.get(g.from), b = ends.get(g.at), kwh = b.total - a.total, high = kwh / g.days >= window.egHigh;
+      return { from: g.from, to: g.at, days: g.days, kwh, ghs: g.used, high, cause: high ? why.get(g.at) || 'Not known' : null, night: window.egNight(g.from, g.at) / g.days > 0.9, status: a.sure && b.sure ? 'Derived' : 'Estimated' };
+    });
+  }
+});
+
 dash.calc('pace', {
   title: 'Projection at the latest pace',
   description: 'When credit reaches the red level and zero if use continues at the pace of the latest period between readings.',

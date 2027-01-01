@@ -508,6 +508,32 @@ window.EG_DATA = {
     "Usage pattern": "Everyday household use",
     "Est. kWh per day": "Not estimated"
    }
+  ],
+  "causes": [
+   {
+    "High-use reading": "2026-12-27T21:17:18",
+    "High-use cause": "AC likely"
+   },
+   {
+    "High-use reading": "2026-12-29T05:51:37",
+    "High-use cause": "AC confirmed"
+   },
+   {
+    "High-use reading": "2026-12-30T05:58:30",
+    "High-use cause": "AC likely"
+   },
+   {
+    "High-use reading": "2026-12-31T21:10:31",
+    "High-use cause": "AC confirmed"
+   },
+   {
+    "High-use reading": "2027-01-01T13:40:12",
+    "High-use cause": "AC confirmed"
+   },
+   {
+    "High-use reading": "2026-12-06T08:04:20",
+    "High-use cause": "Not known"
+   }
   ]
  }
 };

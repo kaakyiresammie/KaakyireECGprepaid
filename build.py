@@ -36,6 +36,7 @@ COLUMNS = {
         "Purchase date & time", "Amount paid (GHS)", "Credit after (GHS)", "Units (kWh)", "Receipt ref", "Status",
         "Write card amount (GHS)"]),
     "appliances": ("Appliances", "A1:I60", ["Appliance", "Usage pattern", "Est. kWh per day"]),
+    "causes": ("Exceptions & audit", "A1:G400", ["High-use reading", "High-use cause"]),
 }
 HASHED = {"Receipt ref"}
 # The owner's upload page. Only the owner can open it, so its address may be public.

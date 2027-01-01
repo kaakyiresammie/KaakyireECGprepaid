@@ -204,6 +204,17 @@
     <p class="note">From one upload to the next, which can be several days. Ranked by cost a day.</p>
     <div class="bars" id="extremes"></div>
   </div>
+  <div class="card" id="ab-card">
+    <h2>Normal vs abnormal use</h2>
+    <p class="note">Abnormal is <span id="ab-limit">—</span> kWh or more per 24 hours, about three times a day with the AC off (<span id="ab-none">—</span> kWh).</p>
+    <dl class="sums">
+      <div class="hue live-hue"><dt>Normal, per day</dt><dd><span id="ab-normal">—</span> kWh</dd></div>
+      <div class="hue credit-hue"><dt>Abnormal, per day</dt><dd><span id="ab-high">—</span> kWh</dd></div>
+      <div class="hue rate-hue"><dt>Abnormal use with AC confirmed</dt><dd id="ab-ac">—</dd></div>
+    </dl>
+    <div class="bars" id="ab-list"></div>
+    <p class="small" id="ab-note"></p>
+  </div>
   <details class="card fold" id="chart-fold">
     <summary>Show as a chart</summary>
     <div class="switch" role="group" aria-label="Chart shows"><button type="button" data-unit="ghs" aria-pressed="true">GH₵ per day</button><button type="button" data-unit="kwh" aria-pressed="false">kWh per day</button><button type="button" data-unit="credit" aria-pressed="false">Credit left</button></div>

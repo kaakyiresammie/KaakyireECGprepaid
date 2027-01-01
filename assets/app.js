@@ -153,6 +153,17 @@
     const one = (name, g) => bar(name, 'GH₵' + f2(g.ghs) + ' in ' + span(g.days), periodDates(g) + ' · ' + f1(g.kwh) + ' kWh · ' + perDayOf(g) + ' · ' + (g.a.status === 'Confirmed' && g.b.status === 'Confirmed' ? 'Derived' : 'Estimated'), g.ghs / g.days / topPace);
     $('extremes').append(one('Highest', hi), bar('Average', 'GH₵' + f2(avg) + ' a day', f1(num(kpi['Avg daily use (kWh)'])) + ' kWh a day · all days since 5 Dec · Derived', avg / topPace), one('Lowest', lo));
   }
+  /* Normal and abnormal use */
+  const sorted = rows('abnormal'), high = sorted.filter((g) => g.high), paceOf = (list) => d3.sum(list, (g) => g.kwh) / d3.sum(list, (g) => g.days);
+  if (high.length) {
+    const sumOf = (cause) => d3.sum(high.filter((g) => g.cause === cause), (g) => g.kwh), all = d3.sum(high, (g) => g.kwh), share = (v) => Math.round(v / all * 100) + '%';
+    const top = d3.max(high, (g) => g.kwh / g.days), tint = { 'AC confirmed': 'var(--ok)', 'AC likely': 'var(--warn)' };
+    set('ab-limit', window.egHigh); set('ab-none', f1(window.egNoAc)); set('ab-normal', f1(paceOf(sorted.filter((g) => !g.high)))); set('ab-high', f1(paceOf(high))); set('ab-ac', share(sumOf('AC confirmed')));
+    $('ab-list').append(...high.slice().reverse().map((g) => bar(el('span', colour(el('span.chip', g.cause), tint[g.cause] || 'var(--muted)')), f1(g.kwh / g.days) + ' kWh / 24 h',
+      when(g.from) + ' to ' + when(g.to) + ' · ' + f1(g.kwh) + ' kWh · GH₵' + f2(g.ghs) + (g.night ? ' · night only' : '') + ' · ' + g.status, g.kwh / g.days / top)));
+    set('ab-note', 'AC confirmed: ' + f1(sumOf('AC confirmed')) + ' of ' + f1(all) + ' kWh. AC likely: another ' + share(sumOf('AC likely')) + '. Not known: ' + share(all - sumOf('AC confirmed') - sumOf('AC likely')) + '.'
+      + (high.some((g) => g.night) ? ' A night-only period runs high for the night; with the day after it, the 24 hours may be normal.' : '') + ' Costs leave out the monthly service charge.');
+  } else $('ab-card').hidden = true;
   const appliances = rows('appliances').map((a) => ({ name: a.Appliance, use: a['Usage pattern'], k: num(a['Est. kWh per day']) })).sort((a, b) => (b.k ?? -1) - (a.k ?? -1));
 
   const toobig = appliances.find((a) => a.k > perDay);
