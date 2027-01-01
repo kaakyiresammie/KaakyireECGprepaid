@@ -91,35 +91,36 @@ window.egSessions = function (ac, now = Date.now()) {
     .forEach((s) => { const last = out[out.length - 1]; if (last && s.from <= last.to) last.to = Math.max(last.to, s.to); else out.push(s); });
   return out;
 };
-/* Days with the AC on, those of them in the first hours after an on, and the stretches not covered by the record, between two moments */
+/* Days with the AC on, those of them at night, and the stretches not covered by the record, between two moments */
 window.egCover = function (sessions, from, to) {
-  let on = 0, warm = 0, at = from; const open = [];
+  let on = 0, night = 0, at = from; const open = [];
   sessions.forEach((s) => {
-    on += Math.max(0, Math.min(to, s.to) - Math.max(from, s.from)) / 864e5;
-    warm += Math.max(0, Math.min(to, s.to, s.from + window.egAcWarm * 36e5) - Math.max(from, s.from)) / 864e5;
+    const x = Math.max(from, s.from), y = Math.min(to, s.to);
+    if (y > x) { on += (y - x) / 864e5; night += window.egNight(x, y); }
     const a = Math.max(at, Math.min(to, s.from)), b = Math.min(to, s.to + window.egTrust * 864e5);
     if (b > at) { if (a > at) open.push([at, a]); at = b; }
   });
   if (to > at) open.push([at, to]);
-  return { on, warm, open, known: (to - from) / 864e5 - open.reduce((a, [x, y]) => a + y - x, 0) / 864e5 };
+  return { on, night, open, known: (to - from) / 864e5 - open.reduce((a, [x, y]) => a + y - x, 0) / 864e5 };
 };
-/* The AC is an inverter: it works hard until the room is cool, then slows down. So each on counts egAcStart kWh an hour for the first egAcWarm hours, which is the AC's full power from its label (5.35 kW of cooling at 3.53), and a lower steady rate after that. */
-window.egAcStart = 1.5;
-window.egAcWarm = 2;
-/* The steady rate, kWh an hour. It starts from four AC periods, 31 Dec 2026 to the night of 1 Jan 2027 (21.76 kWh over 31.31 steady hours), and learns from each later period that the record covers in full. */
+/* The AC is an inverter: it works harder in the warm daytime than in the cooler evening and night. So its kWh an hour are fitted apart for day (6 AM to 6 PM) and night.
+   The sums start from three AC periods of 1 Jan 2027 with known times, 1:01 AM to 10:18 PM, and grow with each later period that the record covers in full. */
 window.egAcRate = function (gaps, sessions) {
-  let kwh = 21.76, hours = 31.31;
+  let dd = 69.164, dn = 42.431, nn = 43.428, dy = 89.179, ny = 63.114;
   gaps.forEach((g) => {
-    const c = window.egCover(sessions, g.from, g.at), steady = (c.on - c.warm) * 24;
-    if (g.from < Date.UTC(2027, 0, 1, 22) || c.open.length || steady < 1) return;
-    kwh += Math.max(0, g.kwh - window.egNoAc * g.days - window.egAcStart * c.warm * 24); hours += steady;
+    const c = window.egCover(sessions, g.from, g.at), night = c.night * 24, day = c.on * 24 - night;
+    if (g.from < Date.UTC(2027, 0, 1, 22) || c.open.length || day + night < 1) return;
+    const kwh = Math.max(0, g.kwh - window.egNoAc * g.days);
+    dd += day * day; dn += day * night; nn += night * night; dy += day * kwh; ny += night * kwh;
   });
-  return kwh / hours;
+  /* Kept between 0.1 and the AC's full power on its label, about 1.5 kW. */
+  const keep = (x) => Math.min(1.5, Math.max(0.1, x)), det = dd * nn - dn * dn;
+  return { day: keep((dy * nn - ny * dn) / det), night: keep((ny * dd - dy * dn) / det) };
 };
 /* Credit used between two moments, from the AC record where there is one and the method's rates elsewhere */
 window.egSpent = function (rate, from, to, sessions, acRate) {
   const c = window.egCover(sessions, from, to);
-  return c.open.reduce((a, [x, y]) => a + window.egUse(rate, x, y), 0) + window.egKwh * (window.egNoAc * c.known + 24 * (window.egAcStart * c.warm + acRate * (c.on - c.warm)));
+  return c.open.reduce((a, [x, y]) => a + window.egUse(rate, x, y), 0) + window.egKwh * (window.egNoAc * c.known + 24 * (acRate.day * (c.on - c.night) + acRate.night * c.night));
 };
 /* The meter takes this once a month, when its MONTHLY screen restarts. On 1 Jan 2027 that was after 1:01 AM. */
 window.egService = 10.73;
@@ -128,7 +129,7 @@ window.egGone = function (live, t) {
   const from = live['Read at (ms, Ghana time)'], due = new Date(live['Service charge due (ms)']);
   /* The AC record counts up to this moment; from then on, the average rates do. */
   const rate = { day: live['Day GHS per day'], night: live['Night GHS per day'] }, now = Date.now(), end = Math.max(from, t), mid = Math.min(end, Math.max(from, now));
-  let sum = window.egSpent(rate, from, mid, window.egSessions(live['AC times'] || [], now), live['AC kWh per hour']) + window.egUse(rate, mid, end);
+  let sum = window.egSpent(rate, from, mid, window.egSessions(live['AC times'] || [], now), { day: live['AC day kWh per hour'], night: live['AC night kWh per hour'] }) + window.egUse(rate, mid, end);
   for (let m = 0, at = +due; at <= t; at = Date.UTC(due.getUTCFullYear(), due.getUTCMonth() + ++m, 1, 2)) sum += window.egService;
   return sum;
 };
@@ -235,7 +236,8 @@ dash.calc('live', {
     let first = i; while (first > 0 && month(readings[first - 1]) === month(r)) first--;
     const before = first > 0 ? n(readings[first - 1]['MONTHLY (kWh)']) : null, waiting = before != null && n(r['MONTHLY (kWh)']) >= before;
     const due = waiting ? at + 1 : Date.UTC(read.getUTCFullYear(), read.getUTCMonth() + 1, 1, 2);
-    const row = { 'Read at (ms, Ghana time)': at, 'Service charge due (ms)': due, 'Estimate GHS per day': use ? use['GHS per day now'] : null, 'Day GHS per day': use ? use['Day GHS per day'] : null, 'Night GHS per day': use ? use['Night GHS per day'] : null, 'AC times': ac, 'AC kWh per hour': window.egAcRate(window.egGaps(readings), window.egSessions(ac)) };
+    const cool = window.egAcRate(window.egGaps(readings), window.egSessions(ac));
+    const row = { 'Read at (ms, Ghana time)': at, 'Service charge due (ms)': due, 'Estimate GHS per day': use ? use['GHS per day now'] : null, 'Day GHS per day': use ? use['Day GHS per day'] : null, 'Night GHS per day': use ? use['Night GHS per day'] : null, 'AC times': ac, 'AC day kWh per hour': cool.day, 'AC night kWh per hour': cool.night };
     const zero = window.egWhen(row, n(r['Credit of record (GHS)']) + added);
     return [{ ...row, 'Days left at reading': zero == null ? null : (zero - at) / 864e5, 'Zero date': zero == null ? null : new Date(zero).toISOString().slice(0, 19), Credit: n(r['Credit of record (GHS)']), 'Top-ups since': added, Method: use ? use.Method : null, 'One-day margin (GHS)': acc ? acc['One-day margin (GHS)'] : null, 'Smallest margin (GHS)': acc ? acc['Smallest margin (GHS)'] : null, 'Latest GHS per day': window.egLatest(readings), 'Time source': s(r['Time source']) }];
   }
