@@ -35,7 +35,7 @@ The estimated balance counts down by itself between updates. Everything else cha
 
 ## AC times
 
-The round AC button on Home is red while the record says the AC is on. It opens the private page on Claude, where the owner pushes one AC button, red while the AC is on; this website never saves anything itself. `python3 build.py --ac ac.json` puts those times into `data.js` without the spreadsheet; then commit and push `index.html` and `data.js`. The estimate counts recorded AC hours by themselves and uses average rates elsewhere. `node tools/upload-balance.cjs` prints the figures the upload page needs to show the same balance.
+The round AC button on Home is red while the AC is on. Pushes are kept in that browser only (`assets/ac.js`), so no sign-in is needed and visitors change nothing. The AC times published in `data.js` come from the private page on Claude. `python3 build.py --ac ac.json` puts those times into `data.js` without the spreadsheet; then commit and push `index.html` and `data.js`. The estimate counts recorded AC hours by themselves and uses average rates elsewhere. `node tools/upload-balance.cjs` prints the figures the upload page needs to show the same balance.
 
 ## Uploading photos
 

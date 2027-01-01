@@ -129,11 +129,15 @@ summary { cursor: pointer; }
 .pulse { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--blue); animation: pulse 2s infinite; }
 .hue .pulse { --blue: #fff; position: absolute; top: 11px; right: 11px; margin: 0; }
 @keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 50%, transparent); } 70%, to { box-shadow: 0 0 0 7px transparent; } }
-.status-row { display: flex; align-items: center; gap: 10px; } .status-row .status { flex: 1; min-width: 0; }
-.push { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(#6a828c, #3f545e); box-shadow: 0 3px 0 #2a3a42, 0 5px 8px rgb(0 0 0 / .25); transition: transform .1s, box-shadow .1s; -webkit-tap-highlight-color: transparent; }
-.push:hover { text-decoration: none; } .push:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a3a42; }
-.push.on { background: linear-gradient(#e5322d, #b3150f); box-shadow: 0 2px 0 #7d0e0a, 0 0 14px rgb(229 50 45 / .55); transform: translateY(1px); }
-.paper .push { display: none; }
+.status-row { display: flex; align-items: center; gap: 10px; } .status-row .status { flex: 1; min-width: 0; } .status-row .status b { order: 2; margin-left: auto; }
+.push { flex: none; padding: 0; border: 0; touch-action: manipulation; user-select: none; cursor: pointer; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(#6a828c, #3f545e); box-shadow: 0 3px 0 #2a3a42, 0 5px 8px rgb(0 0 0 / .25); transition: transform .1s, box-shadow .1s; -webkit-tap-highlight-color: transparent; }
+.push:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a3a42; }
+.push[aria-pressed="true"] { background: linear-gradient(#e5322d, #b3150f); box-shadow: 0 2px 0 #7d0e0a, 0 0 14px rgb(229 50 45 / .55); transform: translateY(1px); }
+.ac-line { margin-top: -4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; font-size: 13px; color: var(--muted); }
+.ac-line > span { flex: 1; min-width: 0; } .ac-line button { min-height: 40px; padding: 0 2px; border: 0; background: none; box-shadow: none; color: var(--blue); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+#ac-edit { flex-basis: 100%; padding: 6px 12px 10px; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); } #ac-edit p { margin: 4px 0 0; } #ac-list { display: grid; }
+#ac-form { display: grid; gap: 8px; } #ac-form label { display: grid; gap: 3px; } #ac-form input { width: 100%; min-width: 0; font-size: 16px; } #ac-form div { display: flex; gap: 20px; } #ac-del { margin-left: auto; } .ac-line #ac-del { color: var(--bad); }
+.paper .push, .paper .ac-line { display: none; }
 .how { font-size: 13px; color: var(--muted); } .how summary { width: fit-content; padding: 6px 0 0; font-weight: 500; color: var(--blue); } .how p { margin: 5px 0 0; }
 
 /* The two balance tiles change with the credit level. Yellow takes dark text. */

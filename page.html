@@ -76,8 +76,15 @@
     <div class="tools"><a class="plain main" href="https://claude.ai/artifact/Ftc3H1bYPExtp4T5vP1Hup" target="_blank" rel="noopener" aria-label="Upload meter photos (private, opens on Claude)"><svg aria-hidden="true"><use href="#i-camera"/></svg>Upload</a><button type="button" class="plain" data-pdf aria-label="Preview this page and save it as a PDF"><svg aria-hidden="true"><use href="#i-save"/></svg>PDF</button></div>
   </div>
   <div class="status-row">
-    <a class="push" id="ac" href="https://claude.ai/artifact/Ftc3H1bYPExtp4T5vP1Hup#ac" target="_blank" rel="noopener">AC</a>
+    <button class="push" id="ac" type="button" aria-pressed="false" aria-label="AC">AC</button>
     <p class="status" id="status"><b></b><span></span></p>
+  </div>
+  <div class="ac-line" id="ac-line" hidden>
+    <span id="ac-text" role="status"></span><button type="button" id="ac-fix" aria-expanded="false">Fix time</button>
+    <div id="ac-edit" hidden><div id="ac-list"></div><button type="button" id="ac-add">Add a missed time</button>
+      <form id="ac-form" hidden novalidate><label>On at (Ghana time)<input type="datetime-local" id="ac-from"></label><label>Off at (empty if still on)<input type="datetime-local" id="ac-to"></label>
+        <div><button type="submit">Save</button><button type="button" id="ac-cancel">Cancel</button><button type="button" id="ac-del">Delete</button></div></form>
+      <p>AC times are kept on this phone.</p></div>
   </div>
   <div class="main-row">
   <details class="sect card" id="sect-balance" open>
@@ -275,6 +282,7 @@
 
 <script src="assets/d3.min.js"></script>
 <script src="data.js?v={{version}}"></script>
+<script src="assets/ac.js?v={{version}}"></script>
 <script src="assets/dash.js?v={{version}}"></script>
 <script src="assets/calcs.js?v={{version}}"></script>
 <script src="assets/app.js?v={{version}}"></script>

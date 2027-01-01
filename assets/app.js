@@ -55,14 +55,7 @@
     paint($('last-tile'), live.Credit); paint($('live-tile'), balance);
     forecast(balance);
     set('now-time', clockTime(now));
-    status(balance); acState();
-  }
-  /* The AC button is red while the record says the AC is on. A push is saved on the private page it opens, and gets here when the website is next updated. */
-  function acState() {
-    const last = live['AC times'].reduce((a, s) => !a || s['AC on'] > a['AC on'] ? s : a, null), on = !!last && !last['AC off'];
-    $('ac').classList.toggle('on', on);
-    const text = (on ? 'AC on since ' : last ? 'AC off since ' : 'AC, no time recorded yet') + (last ? when(at(last['AC off'] || last['AC on'])) : '') + '. Opens your private AC button.';
-    if ($('ac').title !== text) { $('ac').title = text; $('ac').setAttribute('aria-label', text); }
+    status(balance);
   }
   function clock(parts) {
     const box = $('clock');
