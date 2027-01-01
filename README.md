@@ -33,10 +33,14 @@ Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed,
 
 The estimated balance counts down by itself between updates. Everything else changes only when the website is rebuilt.
 
+## AC times
+
+The owner taps AC on and AC off on the private upload page. `python3 build.py --ac ac.json` puts those times into `data.js` without the spreadsheet; then commit and push `index.html` and `data.js`. The estimate counts recorded AC hours by themselves and uses average rates elsewhere. `node tools/upload-balance.cjs` prints the figures the upload page needs to show the same balance.
+
 ## Uploading photos
 
 The Upload button opens a private page on Claude that only the owner can open, signed in. Meter photos go there and never into this repository. Readings appear here after they are logged and the website is rebuilt.
 
 ## Privacy
 
-This repository and the website are public. Dates, times, credit, kWh and GH₵ figures are published. The meter number and receipt numbers appear only as hashes made with a private key. The customer account, GEO code, photo names and spreadsheet link are left out. `build.py` stops if any of these would be published.
+This repository and the website are public. Dates, times, credit, kWh and GH₵ figures are published, and so are the times the AC went on and off. The meter number and receipt numbers appear only as hashes made with a private key. The customer account, GEO code, photo names and spreadsheet link are left out. `build.py` stops if any of these would be published.

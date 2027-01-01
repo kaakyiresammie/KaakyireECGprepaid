@@ -534,6 +534,7 @@ window.EG_DATA = {
     "High-use reading": "2026-12-06T08:04:20",
     "High-use cause": "Not known"
    }
-  ]
+  ],
+  "ac": []
  }
 };
