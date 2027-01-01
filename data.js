@@ -570,7 +570,7 @@ window.EG_DATA = {
    },
    {
     "High-use reading": "2027-01-01T22:18:59",
-    "High-use cause": "AC likely"
+    "High-use cause": "AC confirmed"
    }
   ],
   "ac": []
