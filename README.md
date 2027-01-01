@@ -1,35 +1,42 @@
 # Electricity at a glance
 
-A household electricity dashboard for an ECG (Electricity Company of Ghana) residential prepaid meter, by Kaakyire.
+A household electricity dashboard for an ECG (Electricity Company of Ghana) residential prepaid meter, by Kaakyire. It is a plain website: it opens in any browser, with no sign-in.
 
-It reads a tracker spreadsheet of meter photos and top-up receipts, and shows:
+It shows:
 
 - an estimated balance right now, with a margin of error tested against past readings
 - credit at the last reading, and how long it should last
 - top-up warnings at an amber and a red level
 - average use, and the highest and lowest periods of use
 - meter readings, top-ups and estimated appliance use
+- reports for a month, a year or all readings, to download as a PDF or CSV file: money spent on prepaid, average use, highest and lowest period and week
 
 Prepaid credit in GH₵ is never treated as kWh. Figures are labelled Confirmed, Derived or Estimated.
 
 ## Files
 
-- `index.html`: the page, its styles and its calculations
-- `datasets/*.json`: which cells of the tracker spreadsheet each part of the page reads
+- `index.html` and `data.js`: the website and its figures. `build.py` writes both, so do not edit them by hand.
+- `page.html`: the page layout that `build.py` fills in
+- `assets/`: styles, calculations, drawing code and the chart library (D3)
+- `build.py`: rebuilds the website from the tracker spreadsheet
+- `reports/`: the month, year and overall reports as PDF files, written by `tools/reports.cjs`
+- `manifest.webmanifest`: lets a phone add the website to its home screen
+- `claude-dashboard/`: the source of the original dashboard on Claude. The website does not use it, but `assets/calcs.js` holds the same calculations.
 
-## Running it
+## Updating after new readings
 
-This is the source of a dashboard built on Claude, not a standalone website. The page needs Claude's dashboard runtime (`dash` and `d3`), so opening `index.html` in a browser on its own shows no figures.
+1. Download the tracker spreadsheet as an .xlsx file. Keep it out of this repository.
+2. Install the one requirement: `pip install openpyxl`
+3. Run `EG_HASH_KEY=<private key> python3 build.py path/to/tracker.xlsx`. Use the same key each time, so the hashed IDs stay the same.
+4. Run `node tools/reports.cjs` to write the PDF reports. It needs [Playwright](https://playwright.dev) with Chromium.
+5. Commit and push `index.html`, `data.js` and `reports/`. GitHub Pages updates in a minute or two.
 
-To reuse it, ask Claude to build a dashboard from these files. Replace `YOUR_SHEET_ID` and `YOUR_SHEET_NODE_ID` in `datasets/` with the IDs of your own Claude Sheet. The sheet needs these tabs, with the column names the page uses:
+The estimated balance counts down by itself between updates. Everything else changes only when the website is rebuilt.
 
-| Tab | Cells read |
-| --- | --- |
-| Readings | A1:S400 |
-| Dashboard | B5:H6, B9:H10 and B17:E19 |
-| Purchases | A1:N200 |
-| Appliances | A1:I60 |
+## Uploading photos
+
+The Upload button opens a private page on Claude that only the owner can open, signed in. Meter photos go there and never into this repository. Readings appear here after they are logged and the website is rebuilt.
 
 ## Privacy
 
-No readings, receipts, meter number or spreadsheet links are stored here. Later changes to the live dashboard are not copied here automatically.
+This repository and the website are public. Dates, times, credit, kWh and GH₵ figures are published. The meter number and receipt numbers appear only as hashes made with a private key. The customer account, GEO code, photo names and spreadsheet link are left out. `build.py` stops if any of these would be published.
