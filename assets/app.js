@@ -21,6 +21,13 @@
     kwh: num(r['kWh used since previous']), ghs: num(r['Credit used since previous (GHS)']), added: num(r['Top-ups since previous (GHS)']), month: num(r['MONTHLY (kWh)']),
     kwhDay: num(r['kWh per day']), ghsDay: num(r['Credit used per 24h (GHS)']), status: r.Status, source: sourceName(r['Time source'])
   }));
+  /* The MONTHLY register can keep showing last month's figure after midnight on the 1st. Until it drops below that figure it has not restarted, so it says nothing about the new month. */
+  let carried = null, restarted = true;
+  readings.forEach((r, i) => {
+    if (i && +d3.utcMonth.floor(r.t) !== +d3.utcMonth.floor(readings[i - 1].t)) { carried = readings[i - 1].month ?? carried; restarted = false; }
+    const shown = r.month; if (!restarted && shown != null && shown < carried) restarted = true;
+    r.monthOwn = restarted ? shown : null;
+  });
   function sourceName(v) { return /^upload/i.test(v) ? 'Upload' : /filename/i.test(v) ? 'File name' : 'Photo'; }
   const kpi = { ...rows('kpis')[0], ...rows('kpis2')[0] }, live = rows('live')[0], latest = rows('latest')[0], last = readings[readings.length - 1];
   const levels = rows('warnings').map((w) => ({ name: w.Level.replace(/^Amber/, 'Orange'), value: num(w['Credit threshold (GHS)']), t: at(w['Est. date reached']), reached: w['Status now'] === 'Reached' }))
@@ -115,7 +122,7 @@
   const gaps = d3.pairs(meter, (a, b) => ({ a, b, days: (b.t - a.t) / DAY, joined: covers(a.t, b.t) > 1, kwh: b.total - a.total, ghs: spentAt(b.t) - spentAt(a.t) }));
 
   /* Key figures */
-  const perDay = num(kpi['Avg daily use (kWh)']), monthName = d3.utcFormat('%B')(last.t), monthEnd = +d3.utcMonth.ceil(last.t);
+  const perDay = num(kpi['Avg daily use (kWh)']), monthName = d3.utcFormat('%B')(last.t), monthEnd = +d3.utcMonth.ceil(last.t), monthUsed = last.monthOwn ?? used(+d3.utcMonth.floor(last.t), last.t);
   const week = used(last.t - 7 * DAY, last.t), before = last.t - 14 * DAY >= meter[0].t ? used(last.t - 14 * DAY, last.t - 7 * DAY) : null;
   const change = before > 0 ? Math.round((week / before - 1) * 100) : null;
   $('stats').append(
@@ -123,8 +130,8 @@
     tile('usage', 'Average use', f2(perDay), ' kWh / day', 'Derived', 'var(--blue)'),
     tile('usage', 'Cost per unit', 'GH₵' + f2(num(kpi['Avg cost per kWh (GHS)'])), ' / kWh', 'Derived', 'var(--blue)'),
     tile('usage', 'Last 7 days', f1(week), ' kWh', 'Estimated' + (change == null ? '' : ' · ' + (change > 0 ? '▲ ' : change < 0 ? '▼ ' : '') + Math.abs(change) + '% on week before'), 'var(--blue)'),
-    tile('usage', monthName + ' so far', f0(latest['Month kWh']), ' kWh', latest.Status, 'var(--blue)'),
-    tile('usage', monthName + ' in full', f0(latest['Month kWh'] + perDay * (monthEnd - last.t) / DAY), ' kWh', 'Estimated', 'var(--blue)'));
+    tile('usage', monthName + ' so far', monthUsed < 10 ? f1(monthUsed) : f0(monthUsed), ' kWh', last.monthOwn == null ? 'Estimated' : latest.Status, 'var(--blue)'),
+    tile('usage', monthName + ' in full', f0(monthUsed + perDay * (monthEnd - last.t) / DAY), ' kWh', 'Estimated', 'var(--blue)'));
 
   const coversOf = (r) => r.days > 0 ? covers(readings[readings.indexOf(r) - 1].t, r.t) : 1;
 
@@ -419,7 +426,7 @@
     });
     const full = weeks.filter((w) => w.days > 6.99).sort((a, b) => b.ghs - a.ghs), periodsIn = ranked(gaps.filter((g) => g.b.t > start && g.b.t <= end));
     return { start, end, from, to, single, joinedDays: days.filter((q) => q.gap).length, m, early, bought, paid: d3.sum(bought, (p) => p.paid), open: first ? (opening ? opening.after - opening.paid : m.from === meter[0].t ? meter[0].credit : null) : creditAt(m.from), left: to === last.t ? last.credit : creditAt(to),
-      count: d3.sum(d3.rollup(readings.filter((r) => r.t >= start && r.t < end), (all) => all[all.length - 1].month, (r) => +d3.utcMonth.floor(r.t)).values()), whole: to === end, high: periodsIn[0], low: periodsIn.length > 1 ? periodsIn[periodsIn.length - 1] : null, weekHigh: full[0], weekLow: full.length > 1 ? full[full.length - 1] : null, weeks };
+      count: d3.sum(d3.rollup(readings.filter((r) => r.t >= start && r.t < end), (all) => { const q = all[all.length - 1]; return q.monthOwn ?? used(+d3.utcMonth.floor(q.t), q.t); }, (r) => +d3.utcMonth.floor(r.t)).values()), whole: to === end, high: periodsIn[0], low: periodsIn.length > 1 ? periodsIn[periodsIn.length - 1] : null, weekHigh: full[0], weekLow: full.length > 1 ? full[full.length - 1] : null, weeks };
   }
   const periods = (kind, unit, key, title) => unit.range(unit.floor(opening ? opening.t : meter[0].t), last.t).map((start) => ({ kind, start, end: +unit.offset(start, 1), key: key(start), title: title(start) })).filter((p) => p.end > meter[0].t).reverse();
   const months = periods('month', d3.utcMonth, d3.utcFormat('%Y-%m'), d3.utcFormat('%B %Y')), years = periods('year', d3.utcYear, d3.utcFormat('%Y'), d3.utcFormat('Year %Y'));
@@ -437,7 +444,7 @@
     set('report-span', (r.whole || p.kind === 'all' ? '' : 'So far: ') + moment(r.from) + ' to ' + moment(r.whole ? r.to - 1 : r.to) + '.' + (p.kind !== 'month' && inside(r).length === 1 ? ' Only ' + inside(r)[0].title + ' has readings yet.' : ''));
     $('report-tiles').replaceChildren(
       box('live-hue', 'Spent on prepaid', money(r.paid), r.bought.length + (r.bought.length === 1 ? ' top-up' : ' top-ups')),
-      box('credit-hue', 'Credit used', money(r.early + r.m.ghs), r.count == null ? units(r.m.kwh) : f0(r.count) + ' kWh on the meter'),
+      box('credit-hue', 'Credit used', money(r.early + r.m.ghs), r.count == null ? units(r.m.kwh) : (r.count < 10 ? f1(r.count) : f0(r.count)) + (last.monthOwn == null && r.start >= d3.utcMonth.floor(last.t) ? ' kWh' : ' kWh on the meter')),
       box('rate-hue', 'Average per day', money(r.m.ghs / r.m.days), f2(r.m.kwh / r.m.days) + ' kWh' + (r.early > 0 ? ', from ' + day(r.m.from) : '')),
       box('time-hue', 'Credit left', money(r.left), day(r.to - 1)));
     const fact = (name, detail, kwh, total, dates) => el('div', el('dt', el('b', name), ' ' + detail), el('dd', el('small', kwh), total), dates ? el('dd.dates', dates) : null);
@@ -447,7 +454,7 @@
     $('report-facts').replaceChildren(...[r.high && period('Highest period', r.high), r.low && period('Lowest period', r.low),
       r.weekHigh && whole('Highest week', r.weekHigh.name, r.weekHigh), r.weekLow && whole('Lowest week', r.weekLow.name, r.weekLow),
       ...(p.kind !== 'month' && monthRank.length > 1 ? [['Highest month', monthRank[0]], ['Lowest month', monthRank[monthRank.length - 1]]].map(([name, q]) => whole(name, q.title, q, q.count)) : []),
-      p.kind !== 'all' && line('Against ' + (older ? older.title : 'the ' + p.kind + ' before'), was ? (change > 0 ? '▲ ' : change < 0 ? '▼ ' : '') + Math.abs(change) + '% cost a day' : 'No readings yet')].filter(Boolean));
+      p.kind !== 'all' && line('Against ' + (older ? older.title : 'the ' + p.kind + ' before'), was && r.m.days < 1 ? 'Too early to compare' : was ? (change > 0 ? '▲ ' : change < 0 ? '▼ ' : '') + Math.abs(change) + '% cost a day' : 'No readings yet')].filter(Boolean));
     showWide(r);
     const top = d3.max(r.weeks, (w) => w.ghs);
     $('report-weeks').replaceChildren(...r.weeks.map((w) => slimBar(w.name, w.ghs / top, units(w.kwh), money(w.ghs))));
