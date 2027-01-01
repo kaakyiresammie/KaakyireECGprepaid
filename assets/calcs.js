@@ -104,9 +104,9 @@ window.egCover = function (sessions, from, to) {
   return { on, night, open, known: (to - from) / 864e5 - open.reduce((a, [x, y]) => a + y - x, 0) / 864e5 };
 };
 /* The AC is an inverter: it works harder in the warm daytime than in the cooler evening and night. So its kWh an hour are fitted apart for day (6 AM to 6 PM) and night.
-   The sums start from three AC periods of 1 Jan 2027 with known times, 1:01 AM to 10:18 PM, and grow with each later period that the record covers in full. */
+   The sums start from four AC periods with the times the owner gave (11 PM on 30 Dec 2026 to 3 PM on 31 Dec, and 1:30 AM to 10:18 PM on 1 Jan 2027), and grow with each later period that the record covers in full. */
 window.egAcRate = function (gaps, sessions) {
-  let dd = 69.164, dn = 42.431, nn = 43.428, dy = 89.179, ny = 63.114;
+  let dd = 151.536, dn = 102.198, nn = 87.878, dy = 214.834, ny = 155.5;
   gaps.forEach((g) => {
     const c = window.egCover(sessions, g.from, g.at), night = c.night * 24, day = c.on * 24 - night;
     if (g.from < Date.UTC(2027, 0, 1, 22) || c.open.length || day + night < 1) return;
