@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..'), out = path.join(root, 'reports');
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage();
   page.on('pageerror', (e) => { throw e; });
+  await page.addInitScript(() => sessionStorage.setItem('opened', '1')); /* no opening animation: its dark backdrop would print */
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '#usage');
   await page.evaluate(() => document.documentElement.classList.add('only-report'));
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);

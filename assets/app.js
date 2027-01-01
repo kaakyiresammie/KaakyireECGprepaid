@@ -27,6 +27,9 @@
     if (i && +d3.utcMonth.floor(r.t) !== +d3.utcMonth.floor(readings[i - 1].t)) { carried = readings[i - 1].month ?? carried; restarted = false; }
     const shown = r.month; if (!restarted && shown != null && shown < carried) restarted = true;
     r.monthOwn = restarted ? shown : null;
+    /* The monthly service charge is taken once, when MONTHLY restarts. It is money spent, but not use, so it is left out of every pace for 24 hours. */
+    r.fee = i && shown != null && shown < readings[i - 1].month ? window.egService : 0;
+    if (r.fee && r.ghsDay != null) r.ghsDay -= r.fee / r.days;
   });
   function sourceName(v) { return /^upload/i.test(v) ? 'Upload' : /filename/i.test(v) ? 'File name' : 'Photo'; }
   const kpi = { ...rows('kpis')[0], ...rows('kpis2')[0] }, live = rows('live')[0], latest = rows('latest')[0], last = readings[readings.length - 1];
@@ -116,11 +119,16 @@
   const meter = readings.filter((q, i) => !readings[i + 1] || readings[i + 1].t > q.t);
   const totalAt = d3.scaleLinear(meter.map((q) => q.t), meter.map((q) => q.total)).clamp(true);
   const used = (from, to) => totalAt(to) - totalAt(from);
-  const spentAt = d3.scaleLinear(meter.map((q) => q.t), meter.map((q) => d3.sum(readings.filter((r) => r.t <= q.t), (r) => r.ghs || 0))).clamp(true);
+  const useAt = d3.scaleLinear(meter.map((q) => q.t), meter.map((q) => d3.sum(readings.filter((r) => r.t <= q.t), (r) => (r.ghs || 0) - r.fee))).clamp(true);
+  /* Each service charge falls at the start of its month, or just after the reading before it if that came later */
+  const fees = readings.filter((r) => r.fee).map((r) => ({ t: Math.max(readings[readings.indexOf(r) - 1].t, +d3.utcMonth.floor(r.t)) + 1, fee: r.fee }));
+  const feeIn = (from, to) => d3.sum(fees.filter((q) => q.t > from && q.t <= to), (q) => q.fee);
+  const spentAt = (t) => useAt(t) + feeIn(-Infinity, t);
   /* How many dates an upload covers: 1 when the upload before was the day before, 3 when two days in between had none */
   const covers = (from, to) => (d3.utcDay.floor(to) - d3.utcDay.floor(from)) / DAY;
   /* Time from each upload to the next. joined: at least one whole day in between had no upload, so only the average is known. */
-  const gaps = d3.pairs(meter, (a, b) => ({ a, b, days: (b.t - a.t) / DAY, joined: covers(a.t, b.t) > 1, kwh: b.total - a.total, ghs: spentAt(b.t) - spentAt(a.t) }));
+  const gaps = d3.pairs(meter, (a, b) => ({ a, b, days: (b.t - a.t) / DAY, joined: covers(a.t, b.t) > 1, kwh: b.total - a.total, ghs: spentAt(b.t) - spentAt(a.t), fee: feeIn(a.t, b.t) }));
+  const FEE_NOTE = 'the GH₵' + f2(window.egService) + ' monthly service charge';
 
   /* Key figures */
   const perDay = num(kpi['Avg daily use (kWh)']), monthName = d3.utcFormat('%B')(last.t), monthEnd = +d3.utcMonth.ceil(last.t), monthUsed = last.monthOwn ?? used(+d3.utcMonth.floor(last.t), last.t);
@@ -145,12 +153,13 @@
   /* Bars */
   const bar = (label, text, note, share) => { const fill = el('i'); fill.style.width = share * 100 + '%'; return el('div', el('div.row', el('span', label), el('b', text)), el('div.track', fill), note ? el('div.small', note) : null); };
   /* Periods run from one upload to the next, so one can cover several days. They are ranked by cost a day, or a long one would always win. */
-  const ranked = (list) => list.filter((g) => g.days >= 0.25).sort((p, q) => q.ghs / q.days - p.ghs / p.days);
-  const periodDates = (g) => when(g.a.t) + ' to ' + when(g.b.t), perDayOf = (g) => 'GH₵' + f2(g.ghs / g.days) + ' a day';
+  const paceOfGap = (g) => (g.ghs - g.fee) / g.days;
+  const ranked = (list) => list.filter((g) => g.days >= 0.25).sort((p, q) => paceOfGap(q) - paceOfGap(p));
+  const periodDates = (g) => when(g.a.t) + ' to ' + when(g.b.t), perDayOf = (g) => 'GH₵' + f2(paceOfGap(g)) + ' a day' + (g.fee ? ', without ' + FEE_NOTE : '');
   const periodRank = ranked(gaps);
   if (periodRank.length) {
-    const hi = periodRank[0], lo = periodRank[periodRank.length - 1], topPace = hi.ghs / hi.days, avg = num(kpi['Credit used per day (GHS)']);
-    const one = (name, g) => bar(name, 'GH₵' + f2(g.ghs) + ' in ' + span(g.days), periodDates(g) + ' · ' + f1(g.kwh) + ' kWh · ' + perDayOf(g) + ' · ' + (g.a.status === 'Confirmed' && g.b.status === 'Confirmed' ? 'Derived' : 'Estimated'), g.ghs / g.days / topPace);
+    const hi = periodRank[0], lo = periodRank[periodRank.length - 1], topPace = paceOfGap(hi), avg = num(kpi['Credit used per day (GHS)']);
+    const one = (name, g) => bar(name, 'GH₵' + f2(g.ghs) + ' in ' + span(g.days), periodDates(g) + ' · ' + f1(g.kwh) + ' kWh · ' + perDayOf(g) + ' · ' + (g.a.status === 'Confirmed' && g.b.status === 'Confirmed' ? 'Derived' : 'Estimated'), paceOfGap(g) / topPace);
     $('extremes').append(one('Highest', hi), bar('Average', 'GH₵' + f2(avg) + ' a day', f1(num(kpi['Avg daily use (kWh)'])) + ' kWh a day · all days since 5 Dec · Derived', avg / topPace), one('Lowest', lo));
   }
   /* Normal and abnormal use */
@@ -265,8 +274,8 @@
       facts: [['Spent', r.ghs == null ? '–' : spent], ['Units used', unitOf(r.kwh, f2, ' kWh')], n > 1 ? ['Average a day', 'GH₵' + f2(r.ghsDay)] : ['Over', known ? span(r.days) : r.ghs == null ? '–' : 'Time unknown']],
       more: [...(n > 1 ? [['Over', span(r.days)]] : []), ...(long ? [['Pace for 24 hours', 'GH₵' + f2(r.ghsDay) + ' · ' + f1(r.kwhDay) + ' kWh']] : []),
         ...(r.added > 0 ? [['Top-up added', 'GH₵' + f2(r.added)]] : []), ['Meter total', f2(r.total) + ' kWh'], ['Time taken from', r.source]],
-      note: n > 1 ? 'The upload before was ' + n + ' days earlier, so ' + spent + ' is the total for all ' + n + ' days, not one day.' : long ? spent + ' is what was really spent, in ' + span(r.days) + ' since the reading before. GH₵' + f2(r.ghsDay) + ' is what exactly 24 hours would cost at the same pace.'
-        : r.ghs == null ? 'The first reading, so there is nothing before it to compare with.' : known ? 'Too soon after the reading before to work out a pace.' : 'The photo time is unknown, so no pace is worked out.'
+      note: (r.fee ? 'GH₵' + f2(r.fee) + ' of this was the monthly service charge, taken once a month. It is left out of the pace. ' : '') + (n > 1 ? 'The upload before was ' + n + ' days earlier, so ' + spent + ' is the total for all ' + n + ' days, not one day.' : long ? spent + ' is what was really spent, in ' + span(r.days) + ' since the reading before. GH₵' + f2(r.ghsDay) + ' is what exactly 24 hours would cost at the same pace.'
+        : r.ghs == null ? 'The first reading, so there is nothing before it to compare with.' : known ? 'Too soon after the reading before to work out a pace.' : 'The photo time is unknown, so no pace is worked out.')
     };
   };
   cards('purchases-cards', topups.map((p) => ({
@@ -336,7 +345,7 @@
     const shape = (r) => { const a = x(r.from) + 1, w = Math.max(2, x(r.t) - a - 1), t = y(r[field]), k = Math.min(4, w / 2, y(0) - t); return `M${a},${y(0)}V${t + k}q0,${-k} ${k},${-k}h${w - 2 * k}q${k},0 ${k},${k}V${y(0)}z`; };
     const bars = svg.append('g').selectAll('path').data(list).join('path').attr('d', shape).style('fill', (r) => coversOf(readings[r.i]) > 1 ? 'var(--bar-soft)' : fill);
     /* Average of the 7 days up to each reading, from the first reading with 7 days behind it */
-    const sums = d3.cumsum(readings, (r) => (field === 'kwhDay' ? r.kwh : r.ghs) || 0), sumAt = d3.scaleLinear(meter.map((q) => q.t), meter.map((q) => sums[readings.indexOf(q)]));
+    const sums = d3.cumsum(readings, (r) => (field === 'kwhDay' ? r.kwh : r.ghs - r.fee) || 0), sumAt = d3.scaleLinear(meter.map((q) => q.t), meter.map((q) => sums[readings.indexOf(q)]));
     const trend = meter.filter((q) => q.t - 7 * DAY >= meter[0].t && q.t >= list[0].from).map((q) => ({ t: q.t, v: (sumAt(q.t) - sumAt(q.t - 7 * DAY)) / 7 }));
     svg.append('path').attr('d', d3.line((q) => x(q.t), (q) => y(q.v))(trend)).attr('fill', 'none').style('stroke', 'var(--ink)').attr('stroke-width', 2).attr('stroke-linejoin', 'round');
     const top = d3.greatest(list, (r) => r[field]);
@@ -358,7 +367,7 @@
     const i = baseOf('period'), b = readings[i], list = readings.slice(i + 1), days = (last.t - b.t) / DAY;
     const ghs = d3.sum(list, (r) => r.ghs), kwh = d3.sum(list, (r) => r.kwh);
     set('sum-ghs', f2(ghs)); set('sum-day', f2(ghs / days)); set('sum-kwh', f2(kwh / days));
-    set('chart-note', NOTES[unit]); $('legend').replaceChildren(...(unit === 'credit' ? [] : [el('span', el('i'), 'Daily uploads'), el('span', el('i.joined'), 'Several days, average a day'), el('span', el('i.line'), 'Average of the last 7 days')]));
+    set('chart-note', NOTES[unit] + (unit === 'ghs' && fees.length ? 'Leaves out ' + FEE_NOTE + '.' : '')); $('legend').replaceChildren(...(unit === 'credit' ? [] : [el('span', el('i'), 'Daily uploads'), el('span', el('i.joined'), 'Several days, average a day'), el('span', el('i.line'), 'Average of the last 7 days')]));
     set('period-note', 'Derived from readings, ' + when(b.t) + ' to ' + when(last.t) + '.');
     const shown = events.filter((e) => i === 0 || e.t > b.t);
     table('history-table', EVENT_HEADS, shown.slice(0, allEvents ? undefined : 6).map(eventCells)); more('history-more', allEvents, shown.length, 6);
@@ -421,7 +430,9 @@
   };
 
   /* Reports for a month, a year or all readings. Readings say what was used; the first top-up also says what was used before the first reading. */
-  const between = (from, to) => ({ from, to, days: (to - from) / DAY, ghs: spentAt(to) - spentAt(from), kwh: used(from, to) });
+  const between = (from, to) => ({ from, to, days: (to - from) / DAY, ghs: spentAt(to) - spentAt(from), kwh: used(from, to), fee: feeIn(from, to) });
+  /* Under a week, one service charge would swamp an average, so it is left out and the report says so */
+  const short = (w) => w.fee > 0 && w.days < 7, fair = (w) => short(w) ? w.ghs - w.fee : w.ghs;
   const boughtIn = (from, to) => topups.filter((p) => p.t > from && p.t <= to).sort((a, b) => a.t - b.t);
   const opening = d3.least(topups.filter((p) => p.t < meter[0].t), (p) => p.t);
   const earlyUse = opening ? opening.after + d3.sum(boughtIn(opening.t, meter[0].t), (p) => p.paid) - meter[0].credit : 0;
@@ -457,12 +468,12 @@
     $('report-tiles').replaceChildren(
       box('live-hue', 'Spent on prepaid', money(r.paid), r.bought.length + (r.bought.length === 1 ? ' top-up' : ' top-ups')),
       box('credit-hue', 'Credit used', money(r.early + r.m.ghs), r.count == null ? units(r.m.kwh) : (r.count < 10 ? f1(r.count) : f0(r.count)) + (last.monthOwn == null && r.start >= d3.utcMonth.floor(last.t) ? ' kWh' : ' kWh on the meter')),
-      box('rate-hue', 'Average per day', money(r.m.ghs / r.m.days), f2(r.m.kwh / r.m.days) + ' kWh' + (r.early > 0 ? ', from ' + day(r.m.from) : '')),
+      box('rate-hue', 'Average per day', money(fair(r.m) / r.m.days), f2(r.m.kwh / r.m.days) + ' kWh' + (r.early > 0 ? ', from ' + day(r.m.from) : '')),
       box('time-hue', 'Credit left', money(r.left), day(r.to - 1)));
     const fact = (name, detail, kwh, total, dates) => el('div', el('dt', el('b', name), ' ' + detail), el('dd', el('small', kwh), total), dates ? el('dd.dates', dates) : null);
     const period = (name, g) => fact(name, span(g.days), units(g.kwh), money(g.ghs), moment(g.a.t) + ' to ' + moment(g.b.t));
     const whole = (name, title, w, kwh = w.kwh) => fact(name, title, units(kwh), money(w.ghs));
-    const change = was && Math.round((r.m.ghs / r.m.days / (was.m.ghs / was.m.days) - 1) * 100), monthRank = inside(r).map((q) => ({ title: q.title, ...report(q) })).filter((q) => q.whole).map((q) => ({ title: q.title, count: q.count, ghs: q.early + q.m.ghs, days: (q.to - q.from) / DAY })).sort((a, b) => b.ghs - a.ghs);
+    const change = was && Math.round(((r.m.ghs - r.m.fee) / r.m.days / ((was.m.ghs - was.m.fee) / was.m.days) - 1) * 100), monthRank = inside(r).map((q) => ({ title: q.title, ...report(q) })).filter((q) => q.whole).map((q) => ({ title: q.title, count: q.count, ghs: q.early + q.m.ghs, days: (q.to - q.from) / DAY })).sort((a, b) => b.ghs - a.ghs);
     $('report-facts').replaceChildren(...[r.high && period('Highest period', r.high), r.low && period('Lowest period', r.low),
       r.weekHigh && whole('Highest week', r.weekHigh.name, r.weekHigh), r.weekLow && whole('Lowest week', r.weekLow.name, r.weekLow),
       ...(p.kind !== 'month' && monthRank.length > 1 ? [['Highest month', monthRank[0]], ['Lowest month', monthRank[monthRank.length - 1]]].map(([name, q]) => whole(name, q.title, q, q.count)) : []),
@@ -471,9 +482,10 @@
     const top = d3.max(r.weeks, (w) => w.ghs);
     $('report-weeks').replaceChildren(...r.weeks.map((w) => slimBar(w.name, w.ghs / top, units(w.kwh), money(w.ghs))));
     const joined = [...new Set(r.weeks.flatMap((w) => w.joined))]; set('report-joined', joined.length ? 'Days joined, no upload in between: ' + joined.join(', ') + '.' : '');
+    set('report-fee', short(r.m) ? 'Average per day leaves out ' + FEE_NOTE + '.' : '');
     $('report-account').replaceChildren(...[r.open != null && line('At the start', money(r.open)), ...r.bought.map((p) => line('Top-up, ' + when(p.t), '+' + money(p.paid))),
       r.early > 0 && line('Used ' + dayRange(d3.utcDay.floor(opening.t), d3.utcDay.floor(meter[0].t)) + ', before readings', '−' + money(r.early)),
-      line('Used ' + dayRange(d3.utcDay.floor(r.m.from), d3.utcDay.floor(r.to - 1)) + ', from readings', '−' + money(r.m.ghs)), line('Credit left', money(r.left))].filter(Boolean));
+      line('Used ' + dayRange(d3.utcDay.floor(r.m.from), d3.utcDay.floor(r.to - 1)) + ', from readings', '−' + money(r.m.ghs - r.m.fee)), r.m.fee > 0 && line('Monthly service charge', '−' + money(r.m.fee)), line('Credit left', money(r.left))].filter(Boolean));
   }
   /* The wider part, for a year or all readings. A pattern shows only when there are enough readings behind it. */
   const inside = (r) => months.filter((q) => q.start >= r.start && q.end <= r.end).reverse();
@@ -482,7 +494,7 @@
     const byDay = d3.rollups(r.single, (all) => ({ n: all.length, ghs: d3.mean(all, (q) => q.ghs) }), (q) => q.d.getUTCDay()).sort((a, b) => b[1].ghs - a[1].ghs);
     const enough = byDay.length === 7 && byDay.every(([, v]) => v.n >= 3), most = byDay[0], least = byDay[byDay.length - 1];
     return [['Average top-up', r.bought.length ? money(r.paid / r.bought.length) : 'None'], ['Average time between top-ups', gapsBetween.length ? f1(d3.mean(gapsBetween)) + ' days' : 'Needs two top-ups'],
-      ['Average cost of 1 kWh', money(r.m.ghs / r.m.kwh)], ['Typical day (middle value)', r.single.length ? money(d3.median(r.single, (q) => q.ghs)) : 'Not known'],
+      ['Average cost of 1 kWh', money(fair(r.m) / r.m.kwh)], ['Typical day (middle value)', r.single.length ? money(d3.median(r.single, (q) => q.ghs)) : 'Not known'],
       ['Days with their own figure', String(r.single.length)], ['Days joined', String(r.joinedDays)],
       ...(enough ? [['Weekday that costs most, average', names[most[0]] + ', ' + money(most[1].ghs)], ['Weekday that costs least, average', names[least[0]] + ', ' + money(least[1].ghs)]] : [['Days of the week', 'Not enough days yet']])];
   }
@@ -494,12 +506,12 @@
   }
   $('report-period').addEventListener('change', showReport); showReport();
   const reportCsv = () => {
-    const r = shownReport, stamp = d3.utcFormat('%Y-%m-%d %H:%M'), row = (name, from, to, w, note) => [name, stamp(from), stamp(to), w.ghs, w.kwh, w.days * 24, w.ghs / w.days, w.kwh / w.days, note];
+    const r = shownReport, stamp = d3.utcFormat('%Y-%m-%d %H:%M'), row = (name, from, to, w, note) => [name, stamp(from), stamp(to), w.ghs, w.kwh, w.days * 24, fair(w) / w.days, w.kwh / w.days, short(w) ? note + '; cost per day leaves out the ' + f2(w.fee) + ' monthly service charge' : note];
     const one = (name, g) => g && row(name, g.a.t, g.b.t, g, g.joined ? 'Covers ' + covers(g.a.t, g.b.t) + ' days, one upload' : 'From one upload to the next'), week = (name, w) => w && row(name, w.from, w.to, w, 'Total for the week, Estimated');
     saveCsv('electricity-report-' + r.key + '.csv', [['Item', 'From (Ghana time)', 'To', 'Cost (GHS)', 'Units (kWh)', 'Hours covered', 'Cost per day (GHS)', 'Units per day (kWh)', 'Note'],
       ...r.bought.map((p) => ['Top-up', stamp(p.t), null, p.paid, null, null, null, null, p.status]), ['Spent on prepaid', stamp(r.from), stamp(r.to), r.paid, null, null, null, null, r.bought.length + ' top-ups'],
       r.early > 0 && ['Used before the first reading', stamp(opening.t), stamp(meter[0].t), r.early, null, (meter[0].t - opening.t) / DAY * 24, null, null, 'Derived from the top-up balance'], row('Used, from readings', r.m.from, r.to, r.m, 'Derived'),
-      one('Highest period', r.high), one('Lowest period', r.low), week('Highest week', r.weekHigh), week('Lowest week', r.weekLow), ...(r.kind === 'month' ? [] : inside(r).map((q) => { const m = report(q); return ['Month: ' + q.title, stamp(m.from), stamp(m.to), m.early + m.m.ghs, m.count, (m.to - m.from) / DAY * 24, m.m.ghs / m.m.days, m.m.kwh / m.m.days, 'Units are the meter\'s own month count; spent on prepaid GHS ' + f2(m.paid)]; })), ...r.weeks.map((w) => row('Week', w.from, w.to, w, 'Estimated' + (w.joined.length ? '; days joined: ' + w.joined.join(', ') : ''))),
+      one('Highest period', r.high), one('Lowest period', r.low), week('Highest week', r.weekHigh), week('Lowest week', r.weekLow), ...(r.kind === 'month' ? [] : inside(r).map((q) => { const m = report(q); return ['Month: ' + q.title, stamp(m.from), stamp(m.to), m.early + m.m.ghs, m.count, (m.to - m.from) / DAY * 24, fair(m.m) / m.m.days, m.m.kwh / m.m.days, 'Units are the meter\'s own month count; spent on prepaid GHS ' + f2(m.paid)]; })), ...r.weeks.map((w) => row('Week', w.from, w.to, w, 'Estimated' + (w.joined.length ? '; days joined: ' + w.joined.join(', ') : ''))),
       ...(r.kind === 'month' ? [] : patterns(r).map(([k, v]) => [k, null, null, null, null, null, null, null, v])), ['Credit left', null, stamp(r.to), r.left]].filter(Boolean));
   };
   /* On paper: light colours, every section open and every row shown. Used by the preview and by the browser's own print. */

@@ -39,7 +39,7 @@ nav svg { width: 20px; height: 20px; flex: none; }
 :root:not([data-theme="dark"]) .theme svg:first-child, :root[data-theme="dark"] .theme svg:last-child { display: none; }
 main { max-width: 1080px; margin: 0 auto; padding: 12px 12px 20px; }
 @media (max-width: 959px) {
-  .bottom { position: fixed; inset: auto 0 0; z-index: 9; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding: 0 2px env(safe-area-inset-bottom); }
+  .bottom { position: fixed; inset: auto 0 0; z-index: 9; display: grid; grid-template-columns: 1fr 1.4fr 1fr 1fr 1.2fr; background: var(--card); border-top: 1px solid var(--line); padding: 0 2px env(safe-area-inset-bottom); }
   .bottom a { flex-direction: column; gap: 3px; padding: 8px 0 7px; margin-top: -1px; border-top: 2px solid transparent; font-size: 12px; font-weight: 500; line-height: 1.2; white-space: nowrap; color: var(--muted); }
   .bottom a[aria-current] { color: var(--blue); font-weight: 600; border-color: var(--blue); }
   body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
@@ -315,13 +315,27 @@ footer { max-width: 80ch; margin-top: 14px; font-size: 12.5px; line-height: 1.45
 .paper .report select { min-height: 0; height: auto; } .paper .report p { margin: 4px 0; } .paper footer { margin-top: 8px; font-size: 11.5px; } .paper .report .rows div { padding: 2px 0; }
 
 .report .sums { gap: 6px; margin: 6px 0; } .report .sums .hue { padding: 5px 5px 8px; gap: 0; } .report .sums dd { font-size: clamp(16px, 4.6vw, 21px); line-height: 1.25; } .report p { margin: 2px 0; } .report .fold { margin-top: 4px; } .report .bars { gap: 3px; }
-.slim-bar { display: grid; grid-template-columns: 76px 1fr 60px 78px; align-items: center; gap: 8px; font-size: 13.5px; line-height: 1.45; white-space: nowrap; } .bars .slim-bar .track { margin: 0; } .slim-bar small { font-size: 12.5px; text-align: right; color: var(--muted); } .slim-bar b { font-weight: 600; text-align: right; }
+/* All rows share the columns, so the longest name sets the width of the first */
+.report .bars { grid-template-columns: max-content minmax(16px, 1fr) auto auto; column-gap: 8px; }
+.slim-bar { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; font-size: 13.5px; line-height: 1.45; white-space: nowrap; } .bars .slim-bar .track { margin: 0; } .slim-bar small { font-size: 12.5px; text-align: right; color: var(--muted); } .slim-bar b { font-weight: 600; text-align: right; }
 /* One line for each transaction. On a phone the sign already says debit or credit, so that column goes. */
 .history th, .history td { padding-block: 4px; } .history .over { padding: 0 5px; font-size: 12px; }
 @media (max-width: 640px) { html:not(.paper) .history tr > :nth-child(3) { display: none; } .history th, .history td { padding-inline: 3px; } .history .over { padding: 0; background: none; } }
 
 .month + .legend { margin-top: 9px; }
 @media (max-width: 380px) { .report .rows { font-size: 13px; } .report .rows div { column-gap: 4px; } .report .rows dd small { margin-right: 5px; font-size: 12px; } .arcs svg { width: 36px; } .month .added small:last-child { font-size: 10.5px; } }
+
+/* The narrowest phones */
+#report-fee:empty { display: none; }
+@media (max-width: 400px) { html:not(.paper) .bottom a { font-size: 11.5px; letter-spacing: -.01em; } }
+@media (max-width: 350px) {
+  html:not(.paper) {
+    .bottom a { font-size: 10.5px; } .top { gap: 7px; padding-inline: 10px; } .top .brand { gap: 6px; font-size: 10.5px; } .feed { font-size: 0; } .feed b { margin-left: 0; }
+    .hue { font-size: 11.5px; } .hue .k { font-size: 12px; } .hue b { font-size: 12px; } .slim .k { gap: 3px; font-size: 11.5px; } #clock { gap: 3px; } #clock b, #clock > :first-child:not([hidden]) ~ span b { font-size: 15px; } #clock > span { font-size: 10px; }
+    .tile { padding-inline: 9px; } .tile .v { font-size: 16.5px; } .tile small { font-size: 11.5px; } .sums .hue { padding-inline: 3px; } .sums dd { font-size: 13px; } .report .sums dd small { font-size: 11.5px; }
+    .striped { font-size: 13px; } .striped :is(th, td), .striped :is(th, td):first-child { padding-inline: 6px; } .report .rows dt { white-space: normal; } .month .added small:last-child { font-size: 9px; }
+  }
+}
 
 /* Under a mouse only: never on touch screens, in the preview or on paper. Colour and shadow answer first; movement is added further down, unless the reader asked for less of it. */
 @media screen and (hover: hover) and (pointer: fine) {
