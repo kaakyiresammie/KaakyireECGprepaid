@@ -129,10 +129,11 @@ summary { cursor: pointer; }
 .pulse { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--blue); animation: pulse 2s infinite; }
 .hue .pulse { --blue: #fff; position: absolute; top: 11px; right: 11px; margin: 0; }
 @keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 50%, transparent); } 70%, to { box-shadow: 0 0 0 7px transparent; } }
-.ac { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding-block: 9px; }
-.ac svg { width: 30px; height: 30px; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .ac.on { border-top-color: var(--ok); } .ac.on svg { stroke: var(--ok); }
-.ac p { margin: 0; display: grid; } .ac small { color: var(--muted); font-size: 13px; } .ac .button { margin: 0; }
-.paper .ac { grid-template-columns: auto minmax(0, 1fr); } .paper .ac .button { display: none; }
+.status-row { display: flex; align-items: center; gap: 10px; } .status-row .status { flex: 1; min-width: 0; }
+.push { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(#6a828c, #3f545e); box-shadow: 0 3px 0 #2a3a42, 0 5px 8px rgb(0 0 0 / .25); transition: transform .1s, box-shadow .1s; -webkit-tap-highlight-color: transparent; }
+.push:hover { text-decoration: none; } .push:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a3a42; }
+.push.on { background: linear-gradient(#e5322d, #b3150f); box-shadow: 0 2px 0 #7d0e0a, 0 0 14px rgb(229 50 45 / .55); transform: translateY(1px); }
+.paper .push { display: none; }
 .how { font-size: 13px; color: var(--muted); } .how summary { width: fit-content; padding: 6px 0 0; font-weight: 500; color: var(--blue); } .how p { margin: 5px 0 0; }
 
 /* The two balance tiles change with the credit level. Yellow takes dark text. */
