@@ -129,6 +129,10 @@ summary { cursor: pointer; }
 .pulse { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--blue); animation: pulse 2s infinite; }
 .hue .pulse { --blue: #fff; position: absolute; top: 11px; right: 11px; margin: 0; }
 @keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 50%, transparent); } 70%, to { box-shadow: 0 0 0 7px transparent; } }
+.ac { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding-block: 9px; }
+.ac svg { width: 30px; height: 30px; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .ac.on { border-top-color: var(--ok); } .ac.on svg { stroke: var(--ok); }
+.ac p { margin: 0; display: grid; } .ac small { color: var(--muted); font-size: 13px; } .ac .button { margin: 0; }
+.paper .ac { grid-template-columns: auto minmax(0, 1fr); } .paper .ac .button { display: none; }
 .how { font-size: 13px; color: var(--muted); } .how summary { width: fit-content; padding: 6px 0 0; font-weight: 500; color: var(--blue); } .how p { margin: 5px 0 0; }
 
 /* The two balance tiles change with the credit level. Yellow takes dark text. */

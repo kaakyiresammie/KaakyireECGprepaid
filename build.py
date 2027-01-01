@@ -148,7 +148,7 @@ def main():
 
     for text in (data, html):
         leaks = [p for p in private if p.lower() in text.lower()]
-        leaks += re.findall(r"IMG_\w+|claude\.ai/\S+", text.replace(UPLOAD_PAGE + '"', ""))
+        leaks += re.findall(r"IMG_\w+|claude\.ai/\S+", text.replace(UPLOAD_PAGE + '"', "").replace(UPLOAD_PAGE + '#ac"', ""))
         if leaks:
             sys.exit(f"Stopped: {len(leaks)} private value(s) would be published. Nothing was written.")
     (ROOT / "data.js").write_text(data, encoding="utf-8")

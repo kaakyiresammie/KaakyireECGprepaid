@@ -35,7 +35,7 @@ The estimated balance counts down by itself between updates. Everything else cha
 
 ## AC times
 
-The owner taps AC on and AC off on the private upload page. `python3 build.py --ac ac.json` puts those times into `data.js` without the spreadsheet; then commit and push `index.html` and `data.js`. The estimate counts recorded AC hours by themselves and uses average rates elsewhere. `node tools/upload-balance.cjs` prints the figures the upload page needs to show the same balance.
+The AC card on Home shows the recorded state. Its button opens the private page on Claude, where the owner taps AC on or AC off; this website never saves anything itself. `python3 build.py --ac ac.json` puts those times into `data.js` without the spreadsheet; then commit and push `index.html` and `data.js`. The estimate counts recorded AC hours by themselves and uses average rates elsewhere. `node tools/upload-balance.cjs` prints the figures the upload page needs to show the same balance.
 
 ## Uploading photos
 

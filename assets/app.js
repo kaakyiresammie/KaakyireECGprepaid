@@ -55,7 +55,16 @@
     paint($('last-tile'), live.Credit); paint($('live-tile'), balance);
     forecast(balance);
     set('now-time', clockTime(now));
-    status(balance);
+    status(balance); acState(now);
+  }
+  /* What the record says the AC is doing. A tap is saved on the private page and gets here when the website is next updated. */
+  function acState(now) {
+    const last = live['AC times'].reduce((a, s) => !a || s['AC on'] > a['AC on'] ? s : a, null), on = last && !last['AC off'], t = last && at(last['AC off'] || last['AC on']);
+    const min = on ? Math.max(0, Math.floor((now - t) / 6e4)) : 0, long = min > 1440;
+    $('ac').classList.toggle('on', !!on);
+    const text = on ? 'AC on for ' + (min >= 60 ? Math.floor(min / 60) + ' h ' : '') + min % 60 + ' min' : last ? 'AC off' : 'Air conditioner', note = on ? 'Since ' + when(t) + (long ? '. Forgot to record AC off? Correct the time.' : ' · updates hourly') : (last ? 'Since ' + when(t) : 'No time recorded yet') + ' · updates hourly';
+    if ($('ac-state').textContent !== text) set('ac-state', text);
+    if ($('ac-note').textContent !== note) set('ac-note', note);
   }
   function clock(parts) {
     const box = $('clock');
