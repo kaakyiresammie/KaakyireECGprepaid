@@ -512,7 +512,7 @@ window.EG_DATA = {
   "causes": [
    {
     "High-use reading": "2026-12-27T21:17:18",
-    "High-use cause": "AC likely"
+    "High-use cause": "AC confirmed"
    },
    {
     "High-use reading": "2026-12-29T05:51:37",
@@ -520,7 +520,7 @@ window.EG_DATA = {
    },
    {
     "High-use reading": "2026-12-30T05:58:30",
-    "High-use cause": "AC likely"
+    "High-use cause": "AC confirmed"
    },
    {
     "High-use reading": "2026-12-31T21:10:31",
